@@ -119,3 +119,7 @@ tests/          # dataset, tools, metrics, offline agent
 - Wire traces to Langfuse for a visual trace UI.
 - Fail CI on success-rate regression against a stored baseline.
 - Optional LangGraph -> Pydantic AI port to compare frameworks.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
