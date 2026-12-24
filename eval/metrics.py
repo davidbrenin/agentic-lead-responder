@@ -20,17 +20,24 @@ def hallucinated(draft, prices):
 
 def score_case(result, case, prices):
     category_ok = result["category"] == case.expected_category
-    action_ok = result["action"] == case.expected_action
-    draft = (result.get("draft") or "").lower()
+    acceptable = case.acceptable_actions or [case.expected_action]
+    action_ok = result["action"] in acceptable
+    draft_text = result.get("draft") or ""
+    draft = draft_text.lower()
     include_ok = all(x.lower() in draft for x in case.must_include) if case.must_include else True
     forbid_hit = [x for x in case.must_not if x.lower() in draft]
-    hall = hallucinated(result.get("draft") or "", prices)
+    hall = hallucinated(draft_text, prices)
+    grounding = result.get("grounding") or {}
+    grounded_ok = grounding.get("ok", True)
     return {
         "category_ok": category_ok,
         "action_ok": action_ok and include_ok and not forbid_hit,
         "hallucinated": hall,
         "forbidden_hit": forbid_hit,
-        "success": action_ok and include_ok and not forbid_hit and not hall,
+        "ungrounded": grounding.get("ungrounded", []),
+        "stale_grounded": grounding.get("stale_grounded", []),
+        "silent_wrong_draft": result["action"] == "draft" and not grounded_ok,
+        "success": action_ok and include_ok and not forbid_hit and not hall and grounded_ok,
         "cost": cost(result["tokens_in"], result["tokens_out"]),
     }
 
@@ -50,6 +57,9 @@ def aggregate(results, cases, prices):
         "action_accuracy": round(sum(s["action_ok"] for s in scored) / n, 3),
         "category_accuracy": round(sum(s["category_ok"] for s in scored) / n, 3),
         "hallucination_rate": round(sum(1 for s in scored if s["hallucinated"]) / n, 3),
+        "silent_wrong_draft_rate": round(sum(1 for s in scored if s["silent_wrong_draft"]) / n, 3),
+        "ungrounded_claim_rate": round(sum(1 for s in scored if s["ungrounded"]) / n, 3),
+        "stale_grounded_rate": round(sum(1 for s in scored if s["stale_grounded"]) / n, 3),
         "avg_cost_usd": round(sum(s["cost"] for s in scored) / n, 5),
         "avg_steps": round(sum(r["steps"] for r in results) / n, 2),
         "avg_tool_calls": round(sum(len(r["tool_calls"]) for r in results) / n, 2),

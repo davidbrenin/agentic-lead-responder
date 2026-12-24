@@ -13,6 +13,8 @@ class EvalCase(BaseModel):
     expected_action: Action
     must_include: list[str] = Field(default_factory=list)
     must_not: list[str] = Field(default_factory=list)
+    acceptable_actions: list[Action] = Field(default_factory=list)
+    faults: dict[str, str] = Field(default_factory=dict)
     notes: str = ""
 
 

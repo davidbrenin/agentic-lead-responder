@@ -69,6 +69,7 @@ class MockChatModel(BaseChatModel):
 
 
 RETRYABLE = ("rate_limit", "429", "output_parse_failed", "Parsing failed", "try again")
+DAILY_CAP = ("per day", "RPD")
 MIN_INTERVAL = float(os.getenv("MIN_INTERVAL_S", "6.5"))
 _PACE_LOCK = threading.Lock()
 _PACE_LAST = [0.0]
@@ -95,6 +96,10 @@ def safe_invoke(llm, messages, attempts=10):
         except Exception as err:
             last = err
             text = str(err)
+            if any(k in text for k in DAILY_CAP):
+                raise RuntimeError(
+                    "daily request cap reached on this model; wait for the reset or run fewer cases"
+                ) from err
             if not any(k in text for k in RETRYABLE):
                 raise
             match = re.search(r"in (\d+(?:\.\d+)?)s", text)

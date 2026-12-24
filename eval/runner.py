@@ -4,16 +4,21 @@ import time
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from lead_agent.agent import build_graph
+from lead_agent.faults import reset_faults, set_faults
 from lead_agent.tools import ACTION_BY_TOOL, CATEGORY_BY_ACTION
 from lead_agent.tracing import summarize
 
+from .grounding import check as grounding_check
 
-def run_agent(message, graph=None, mock=False):
+
+def run_agent(message, graph=None, mock=False, faults=None):
     graph = graph or build_graph(mock=mock)
+    token = set_faults(faults)
     start = time.perf_counter()
     try:
         state = graph.invoke({"messages": [HumanMessage(content=message)]}, config={"recursion_limit": 25})
     except Exception as err:
+        reset_faults(token)
         return {
             "category": "error",
             "action": "error",
@@ -24,7 +29,10 @@ def run_agent(message, graph=None, mock=False):
             "tokens_out": 0,
             "latency_ms": (time.perf_counter() - start) * 1000,
             "trace": [{"type": "error", "error": str(err)[:300]}],
+            "grounding": {"claims": [], "ungrounded": [], "stale_grounded": [], "ok": False},
+            "faults": faults or {},
         }
+    reset_faults(token)
     latency = (time.perf_counter() - start) * 1000
     s = summarize(state["messages"])
     action = "draft"
@@ -49,4 +57,6 @@ def run_agent(message, graph=None, mock=False):
         "tokens_out": s["tokens_out"],
         "latency_ms": latency,
         "trace": s["trace"],
+        "grounding": grounding_check(draft, s["trace"], message),
+        "faults": faults or {},
     }

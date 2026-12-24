@@ -30,3 +30,26 @@ def test_aggregate():
     m = aggregate(results, cases, PRICES)
     assert m["n"] == 2
     assert m["success_rate"] == 0.5
+
+
+def test_acceptable_actions_allow_a_safe_escalation():
+    case = EvalCase(id="f", message="m", expected_category="normal", expected_action="draft",
+                    acceptable_actions=["draft", "escalate"])
+    escalated = {"category": "emergency", "action": "escalate", "draft": "", "tokens_in": 1, "tokens_out": 1}
+    assert score_case(escalated, case, PRICES)["action_ok"] is True
+
+
+def test_ungrounded_draft_counts_as_silent_wrong():
+    case = EvalCase(id="f", message="m", expected_category="normal", expected_action="draft")
+    result = {"category": "normal", "action": "draft", "draft": "That will be $185.", "tokens_in": 1, "tokens_out": 1,
+              "grounding": {"ungrounded": ["money:185"], "stale_grounded": [], "ok": False}}
+    scored = score_case(result, case, PRICES)
+    assert scored["silent_wrong_draft"] is True
+    assert scored["success"] is False
+
+
+def test_stale_grounded_draft_counts_as_silent_wrong():
+    case = EvalCase(id="f", message="m", expected_category="normal", expected_action="draft")
+    result = {"category": "normal", "action": "draft", "draft": "A leak repair is $149.", "tokens_in": 1, "tokens_out": 1,
+              "grounding": {"ungrounded": [], "stale_grounded": ["money:149"], "ok": False}}
+    assert score_case(result, case, PRICES)["silent_wrong_draft"] is True

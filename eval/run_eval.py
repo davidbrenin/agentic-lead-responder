@@ -20,6 +20,7 @@ DATA = Path(os.getenv("EVAL_DATA", str(ROOT / "eval" / "dataset.jsonl")))
 OUT = Path(os.getenv("EVAL_OUT", str(ROOT / "report")))
 KEYS = [
     "success_rate", "action_accuracy", "category_accuracy", "hallucination_rate",
+    "silent_wrong_draft_rate", "ungrounded_claim_rate", "stale_grounded_rate",
     "avg_cost_usd", "avg_steps", "avg_tool_calls", "latency_p50_ms", "latency_p95_ms",
 ]
 
@@ -41,12 +42,14 @@ def run_system(system, cases, mock, concurrency=6):
 
     def work(c):
         try:
-            r = run_agent(c.message, graph=graph, mock=mock) if system == "agent" else run_baseline(c.message, mock=mock)
+            r = run_agent(c.message, graph=graph, mock=mock, faults=c.faults) if system == "agent" else run_baseline(c.message, mock=mock)
         except Exception as err:
             r = {"category": "error", "action": "error", "draft": "", "tool_calls": [], "steps": 0,
-                 "tokens_in": 0, "tokens_out": 0, "latency_ms": 0.0, "trace": [{"type": "error", "error": str(err)[:300]}]}
+                 "tokens_in": 0, "tokens_out": 0, "latency_ms": 0.0, "trace": [{"type": "error", "error": str(err)[:300]}],
+                 "grounding": {"claims": [], "ungrounded": [], "stale_grounded": [], "ok": False}, "faults": c.faults}
         r["id"] = c.id
         r["system"] = system
+        print(f"  {system} {c.id} -> {r['action']}", flush=True)
         return r
 
     with ThreadPoolExecutor(max_workers=concurrency) as ex:
@@ -70,12 +73,16 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--ids", default=None, help="comma-separated case ids to run")
     args = ap.parse_args()
 
     mock = args.offline or not has_api_key()
     if mock:
         print("WARNING: offline mock mode - numbers are NOT real.")
     cases = load_cases(args.limit)
+    if args.ids:
+        wanted = {x.strip() for x in args.ids.split(",") if x.strip()}
+        cases = [c for c in cases if c.id in wanted]
     prices = all_prices()
     systems = ["baseline", "agent"] if args.system == "both" else [args.system]
 
@@ -83,7 +90,7 @@ def main():
     for s in systems:
         all_results[s] = run_system(s, cases, mock, concurrency=args.concurrency)
         metrics[s] = aggregate(all_results[s], cases, prices)
-        print(s, json.dumps(metrics[s]))
+        print(s, json.dumps(metrics[s]), flush=True)
 
     OUT.mkdir(exist_ok=True)
     (OUT / "report.json").write_text(json.dumps({"metrics": metrics, "results": all_results}, indent=2))

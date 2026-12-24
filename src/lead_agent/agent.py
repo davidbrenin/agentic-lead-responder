@@ -6,6 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
 from .config import MAX_STEPS
+from .faults import apply_fault
 from .llm import get_llm, safe_invoke
 from .tools import TERMINAL, TOOL_MAP, TOOLS
 
@@ -35,7 +36,11 @@ def build_graph(model=None, mock=False):
         last = state["messages"][-1]
         out = []
         for tc in last.tool_calls:
-            result = TOOL_MAP[tc["name"]].invoke(tc["args"])
+            try:
+                result = TOOL_MAP[tc["name"]].invoke(tc["args"])
+            except Exception as err:
+                result = {"error": "tool_error", "detail": str(err)[:200]}
+            result = apply_fault(tc["name"], tc["args"], result)
             out.append(ToolMessage(content=json.dumps(result), tool_call_id=tc["id"], name=tc["name"]))
         return {"messages": out}
 
