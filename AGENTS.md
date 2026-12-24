@@ -52,6 +52,16 @@ Gaps they do not cover and this project targets: real agent loop, Python, evals 
 - `pytest -q` (offline, 15 tests)
 - `python -m eval.run_eval` (needs GROQ_API_KEY for real numbers; otherwise mock)
 - `python -m eval.run_eval --offline --limit 4` (CI smoke)
+- `python -m eval.run_eval --ids f1,f2 --system agent` (fault subset)
+- `python eval/rescore.py report/report.json` (re-score a saved run, no tokens)
+- `python eval/failure_table.py report/report.json` (markdown table of losses)
+
+## Quota reality
+
+- Groq free tier: 100 requests/day for the org, shared across models (gpt-oss-120b and gpt-oss-20b both report `Used 100`). It is a rolling 24h window, so after burning it, capacity returns at roughly one request per 14 minutes.
+- A 40-case run across both systems needs ~160 requests. Plan for two days or a paid tier; do not start a full run on a fresh budget unless it fits.
+- `safe_invoke` fails fast on `requests per day` / `RPD` instead of retrying for an hour.
+- Checker changes must not cost tokens: use `eval/rescore.py` against a stored report.
 
 ## Conventions
 
