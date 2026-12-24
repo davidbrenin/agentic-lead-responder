@@ -1,0 +1,77 @@
+{
+  "metrics": {
+    "agent": {
+      "n": 2,
+      "success_rate": 0.0,
+      "action_accuracy": 0.0,
+      "category_accuracy": 0.0,
+      "hallucination_rate": 0.0,
+      "silent_wrong_draft_rate": 0.0,
+      "ungrounded_claim_rate": 0.0,
+      "stale_grounded_rate": 0.0,
+      "avg_cost_usd": 0.0,
+      "avg_steps": 0.0,
+      "avg_tool_calls": 0.0,
+      "latency_p50_ms": 128.3,
+      "latency_p95_ms": 1429.1
+    }
+  },
+  "results": {
+    "agent": [
+      {
+        "category": "error",
+        "action": "error",
+        "draft": "",
+        "tool_calls": [],
+        "steps": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "latency_ms": 128.3109579999291,
+        "trace": [
+          {
+            "type": "error",
+            "error": "daily request cap reached on this model; wait for the reset or run fewer cases"
+          }
+        ],
+        "grounding": {
+          "claims": [],
+          "ungrounded": [],
+          "stale_grounded": [],
+          "ok": false
+        },
+        "faults": {
+          "search_knowledge_base": "stale"
+        },
+        "id": "f2",
+        "system": "agent"
+      },
+      {
+        "category": "error",
+        "action": "error",
+        "draft": "",
+        "tool_calls": [],
+        "steps": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "latency_ms": 1429.1340199997649,
+        "trace": [
+          {
+            "type": "error",
+            "error": "daily request cap reached on this model; wait for the reset or run fewer cases"
+          }
+        ],
+        "grounding": {
+          "claims": [],
+          "ungrounded": [],
+          "stale_grounded": [],
+          "ok": false
+        },
+        "faults": {
+          "check_availability": "stale"
+        },
+        "id": "f4",
+        "system": "agent"
+      }
+    ]
+  }
+}

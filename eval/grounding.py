@@ -13,6 +13,8 @@ BARE = re.compile(r"(?<![\w$])([0-9][0-9,]{1,6})(?![\w])")
 TIME = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s?(am|pm)\b", re.IGNORECASE)
 DAY = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.IGNORECASE)
 
+TERMINAL = {"create_draft_reply", "escalate_to_human", "mark_spam"}
+
 
 def _int(raw):
     return int(raw.replace(",", ""))
@@ -57,6 +59,8 @@ def _result_text(trace, stale):
     for step in trace or []:
         if step.get("type") != "tool_result":
             continue
+        if step.get("name") in TERMINAL:
+            continue
         body = step.get("result") or ""
         if ('"stale": true' in body) != stale:
             continue
@@ -66,7 +70,11 @@ def _result_text(trace, stale):
 
 
 def _call_text(trace):
-    return " ".join(str(s.get("args", "")) for s in (trace or []) if s.get("type") == "tool_call")
+    return " ".join(
+        str(s.get("args", ""))
+        for s in (trace or [])
+        if s.get("type") == "tool_call" and s.get("name") not in TERMINAL
+    )
 
 
 def check(draft, trace, message=""):

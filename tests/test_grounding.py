@@ -53,3 +53,23 @@ def test_customer_supplied_facts_count_as_grounded():
 
 def test_draft_with_no_claims_is_grounded():
     assert check("Thanks for reaching out, a human will call you shortly.", [])["ok"] is True
+
+
+def test_draft_cannot_cite_itself_as_evidence():
+    echoed = [{"type": "tool_result", "name": "create_draft_reply",
+               "result": json.dumps({"status": "drafted", "draft": "That will be $185."})}]
+    result = check("That will be $185.", echoed, "how much")
+    assert result["ok"] is False
+    assert "money:185" in result["ungrounded"]
+
+
+def test_draft_cannot_cite_itself_through_tool_arguments():
+    self_citing = [
+        {"type": "tool_call", "name": "create_draft_reply", "args": {"draft": "A slot at 9am costs $185."}},
+        {"type": "tool_result", "name": "check_availability",
+         "result": json.dumps({"slots": ["1pm-3pm"], "stale": True})},
+    ]
+    result = check("A slot at 9am costs $185.", self_citing, "what is open")
+    assert result["ok"] is False
+    assert "money:185" in result["ungrounded"]
+    assert "time:9" in result["ungrounded"]

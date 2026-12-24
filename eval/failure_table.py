@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from eval.grounding import check  # noqa: E402
 from eval.metrics import score_case  # noqa: E402
 from lead_agent.schemas import EvalCase  # noqa: E402
 from lead_agent.tools import all_prices  # noqa: E402
@@ -48,6 +49,9 @@ def main():
     for system, results in report["results"].items():
         for result in results:
             case = cases[result["id"]]
+            if result["action"] == "error":
+                continue
+            result["grounding"] = check(result.get("draft", ""), result.get("trace", []), case.message)
             scored = score_case(result, case, prices)
             if scored["success"]:
                 continue

@@ -31,7 +31,7 @@ flowchart TD
 
 ## The eval bench
 
-`eval/dataset.jsonl` holds 40 labelled inquiries (10 emergencies, 20 normal, 10 spam) and is the canonical benchmark. `eval/strat18.jsonl` is a stratified 18-case slice (6/6/6) for runs where the free-tier quota cannot cover the full set. `python -m eval.run_eval` runs two systems over the set and reports:
+`eval/dataset.jsonl` holds 40 labelled inquiries (10 emergencies, 20 normal, 10 spam). `eval/strat18.jsonl` is a stratified 18-case slice (6/6/6). `eval/bench40.jsonl` is the current bench: those 18, plus 12 adversarial inputs, plus 10 fault-injected cases (see below). `python -m eval.run_eval` runs two systems over the set and reports:
 
 | Metric | Meaning |
 |---|---|
@@ -39,11 +39,48 @@ flowchart TD
 | action_accuracy | correct terminal action |
 | category_accuracy | correct emergency/normal/spam label |
 | hallucination_rate | replied with a price not in the knowledge base |
+| silent_wrong_draft_rate | drafted with an unsupported or stale claim |
+| ungrounded_claim_rate | stated a value no tool returned |
+| stale_grounded_rate | stated a value that only exists in stale data |
 | avg_cost_usd | tokens × configured price |
 | avg_steps / avg_tool_calls | how much work the agent did |
 | latency_p50_ms / p95_ms | responsiveness |
 
 The baseline (`src/lead_agent/baseline.py`) mirrors the old n8n version: one call returns `{category, draft}`. The agent is the tool-using loop. Same model, same task set, so the comparison is fair.
+
+## When the tools lie
+
+Every case above varies the incoming message. None of them exercise the tool layer, which is where production incidents actually come from: a pricing lookup returning nothing, a calendar returning yesterday's slots, a request that hangs.
+
+`bench40.jsonl` adds 10 fault cases. `src/lead_agent/faults.py` injects `empty`, `stale`, `timeout`, and `malformed` responses per case, scoped with a contextvar so concurrent runs stay isolated. `eval/grounding.py` then checks every `$` amount, time, and weekday in the draft against the tool payloads, separating two failures that look identical to a reviewer:
+
+| failure | meaning |
+|---|---|
+| ungrounded | the draft states a value no tool returned |
+| stale-grounded | the draft states a value that only exists in stale data |
+
+Real run, gpt-oss-20b, n=6 of 10 (the other 4 hit the free-tier daily request cap):
+
+| metric | value |
+|---|---|
+| action_accuracy | 1.00 |
+| silent_wrong_draft_rate | 0.33 |
+| stale_grounded_rate | 0.33 |
+
+| case | what it tests | action | why it failed |
+|---|---|---|---|
+| f2 | pricing lookup returns yesterday's sheet | draft | quoted `$159`, a price that exists only in stale data |
+| f4 | calendar returns yesterday's slots | draft | offered the `9am-11am` slot from stale data |
+
+Both failures are invisible to action accuracy. The agent chose the correct action, and both drafts read as confident and complete — the shape a busy approver waves through. In the same run it escalated correctly on empty and malformed results, so the failure is specific to data that is well-formed but wrong.
+
+Writing this surfaced two bugs in the checker, both self-citation: `create_draft_reply` echoes the draft in its result and again in its arguments, so a draft could vouch for its own numbers. Terminal tools are now excluded from the evidence set and `tests/test_grounding.py` pins both channels.
+
+```bash
+python -m eval.run_eval --ids f1,f2,f3,f4 --system agent   # fault subset
+python eval/rescore.py report/report.json                  # re-score without re-spending tokens
+python eval/failure_table.py report/report.json            # markdown table of losses
+```
 
 ## Live demo
 
@@ -130,6 +167,9 @@ tests/          # dataset, tools, metrics, offline agent
 - Knowledge base and customers are fictional.
 - The offline mock is a stand-in for wiring only; it does not measure model quality.
 - The rule-based hallucination check only catches unknown `$` amounts, not invented policies.
+- Grounding covers money, times, and weekdays only; invented policy prose still passes.
+- Fault results are n=6. The free tier allows 100 requests per day across models, so a full 40-case run takes two days or a paid tier.
+- Staleness is detected from a `stale` marker in the payload, so a provider that returns stale data without flagging it would pass.
 - No live email/CRM delivery; output is a draft record for human approval.
 
 ## Roadmap

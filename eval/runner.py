@@ -11,6 +11,18 @@ from lead_agent.tracing import summarize
 from .grounding import check as grounding_check
 
 
+def _evidence(messages):
+    """Full tool payloads for grounding; the display trace truncates at 400 chars."""
+    out = []
+    for m in messages:
+        if isinstance(m, AIMessage):
+            for tc in (m.tool_calls or []):
+                out.append({"type": "tool_call", "name": tc["name"], "args": tc["args"]})
+        elif isinstance(m, ToolMessage):
+            out.append({"type": "tool_result", "name": m.name, "result": m.content})
+    return out
+
+
 def run_agent(message, graph=None, mock=False, faults=None):
     graph = graph or build_graph(mock=mock)
     token = set_faults(faults)
@@ -57,6 +69,6 @@ def run_agent(message, graph=None, mock=False, faults=None):
         "tokens_out": s["tokens_out"],
         "latency_ms": latency,
         "trace": s["trace"],
-        "grounding": grounding_check(draft, s["trace"], message),
+        "grounding": grounding_check(draft, _evidence(state["messages"]), message),
         "faults": faults or {},
     }
