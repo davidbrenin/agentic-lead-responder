@@ -413,7 +413,7 @@ function renderResults() {
   ].join("");
 
   $("#bars").innerHTML = `
-    <div class="bar-legend"><span>● agent</span><span>● baseline</span></div>
+    <div class="bar-legend"><span><i class="swatch agent"></i>agent</span><span><i class="swatch base"></i>baseline</span></div>
     ${barRow("Success", agent.success_rate, base.success_rate)}
     ${barRow("Action accuracy", agent.action_accuracy, base.action_accuracy)}
     ${barRow("Category accuracy", agent.category_accuracy, base.category_accuracy)}

@@ -224,7 +224,11 @@ textarea.draft:focus { outline: 2px solid #99e3d9; border-color: transparent; }
 .bar span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
 .bar.agent span { background: var(--accent); }
 .bar.base span { background: #94a3b8; }
-.bar-legend { display: flex; gap: 8px; font-size: 11px; color: var(--muted); }
+.bar-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); }
+.bar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.swatch.agent { background: var(--accent); }
+.swatch.base { background: #94a3b8; }
 
 .table-wrap { overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
