@@ -45,6 +45,22 @@ flowchart TD
 
 The baseline (`src/lead_agent/baseline.py`) mirrors the old n8n version: one call returns `{category, draft}`. The agent is the tool-using loop. Same model, same task set, so the comparison is fair.
 
+## Live demo
+
+`demo/` is a static, client-facing replay of a recorded run: inbox, tool calls, decision, draft for approval, and a results dashboard. No API key and no server needed.
+
+```bash
+python3 -m http.server -d demo 8000   # open http://localhost:8000
+```
+
+It reads `demo/data/demo.json`, regenerated from a run with:
+
+```bash
+python demo/build_data.py --report report/report.json --dataset eval/strat18.jsonl
+```
+
+To publish it as a URL, set Settings -> Pages -> Source to "GitHub Actions"; `.github/workflows/pages.yml` deploys `demo/` on every push to `main`.
+
 ## Results (real run, n=18)
 
 Run on `openai/gpt-oss-20b` over a stratified 18-case slice (6 emergency / 6 normal / 6 spam) using `eval/strat18.jsonl`, because the free tier caps each model at 100 requests/day. Both systems used the same model.

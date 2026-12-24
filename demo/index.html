@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lead Responder — agentic triage demo</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">LR</span>
+    <div>
+      <h1>Lead Responder</h1>
+      <p>Agentic triage for service businesses</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" id="run-badge">Loading…</span>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-demo" class="tab active" aria-selected="true">Demo</button>
+      <button role="tab" id="tab-results" class="tab" aria-selected="false">Results</button>
+    </nav>
+  </div>
+</header>
+
+<main id="view-demo" class="view">
+  <section class="panel inbox">
+    <div class="panel-head">
+      <h2>Inbox</h2>
+      <span class="muted" id="inbox-count"></span>
+    </div>
+    <ul id="case-list" class="case-list"></ul>
+  </section>
+
+  <section class="panel flow">
+    <div class="panel-head">
+      <h2>Run</h2>
+      <div class="controls">
+        <button id="play" class="btn primary">Replay</button>
+        <button id="skip" class="btn">Show all</button>
+        <label class="switch">
+          <input type="checkbox" id="baseline-toggle" />
+          <span>Compare baseline</span>
+        </label>
+      </div>
+    </div>
+    <div class="message-card">
+      <div class="message-meta">
+        <span class="pill" id="expected-pill"></span>
+        <span class="muted small" id="case-id"></span>
+      </div>
+      <p id="message-text"></p>
+    </div>
+    <div id="timeline" class="timeline" aria-live="polite"></div>
+  </section>
+
+  <aside class="panel outcome">
+    <div class="panel-head"><h2>Outcome</h2></div>
+    <div id="outcome-body"></div>
+  </aside>
+</main>
+
+<main id="view-results" class="view" hidden>
+  <section class="metrics" id="metric-cards"></section>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Agent vs baseline</h2>
+      <span class="muted small" id="results-note"></span>
+    </div>
+    <div id="bars" class="bars"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Case by case</h2></div>
+    <div class="table-wrap">
+      <table id="case-table">
+        <thead>
+          <tr><th>Case</th><th>Message</th><th>Expected</th><th>Baseline</th><th>Agent</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="foot-note"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

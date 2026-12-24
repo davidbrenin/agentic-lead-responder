@@ -1,0 +1,381 @@
+const state = {
+  data: null,
+  currentId: null,
+  timers: [],
+  approved: new Set(),
+};
+
+const $ = (sel) => document.querySelector(sel);
+const ACTION_LABEL = {
+  draft: "Draft ready",
+  escalate: "Escalated to human",
+  spam: "Marked as spam",
+  error: "Error",
+};
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function money(value) {
+  if (value === undefined || value === null) return "—";
+  if (value < 0.01) return `$${value.toFixed(5)}`;
+  return `$${value.toFixed(2)}`;
+}
+
+function shortModel(name) {
+  return String(name || "").replace(/^openai\//, "");
+}
+
+function stopTimers() {
+  state.timers.forEach(clearTimeout);
+  state.timers = [];
+}
+
+function prettyResult(name, raw) {
+  const text = typeof raw === "string" ? raw : JSON.stringify(raw);
+  try {
+    const parsed = JSON.parse(text);
+    if (name === "create_draft_reply" && parsed.draft) return parsed.draft;
+    return JSON.stringify(parsed, null, 2);
+  } catch {
+    return text;
+  }
+}
+
+function buildSteps(trace) {
+  const steps = [];
+  const list = Array.isArray(trace) ? trace : [];
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i];
+    if (item.type !== "tool_call") continue;
+    const next = list[i + 1];
+    const result = next && next.type === "tool_result" && next.name === item.name ? next.result : "";
+    steps.push({ name: item.name, args: item.args || {}, result });
+  }
+  return steps;
+}
+
+function stepEl(step, turn) {
+  const el = document.createElement("div");
+  el.className = "step";
+  const terminal = ["create_draft_reply", "escalate_to_human", "mark_spam"].includes(step.name);
+  const args = Object.entries(step.args)
+    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "string" ? v : JSON.stringify(v))}</dd>`)
+    .join("");
+  el.innerHTML = `
+    <div class="step-head">
+      <span class="turn">Turn ${turn}</span>
+      <span class="tool">${esc(step.name)}</span>
+      <span class="tag ${terminal ? "terminal" : ""}">${terminal ? "terminal" : "lookup"}</span>
+    </div>
+    ${args ? `<dl class="kv">${args}</dl>` : ""}
+    ${step.result ? `<pre class="result">${esc(prettyResult(step.name, step.result))}</pre>` : ""}
+  `;
+  return el;
+}
+
+function baselineEl(entry) {
+  const el = document.createElement("div");
+  el.className = "step baseline-card";
+  const body = entry.draft
+    ? `<pre class="result">${esc(entry.draft)}</pre>`
+    : `<pre class="result">${esc(ACTION_LABEL[entry.action] || entry.action)}</pre>`;
+  el.innerHTML = `
+    <div class="step-head">
+      <span class="turn">Baseline</span>
+      <span class="tool">single llm call</span>
+      <span class="tag">no tools</span>
+    </div>
+    ${body}
+  `;
+  return el;
+}
+
+function revealAll(container) {
+  container.querySelectorAll(".step").forEach((el) => el.classList.add("reveal"));
+}
+
+function animate(container, delay = 650) {
+  const steps = [...container.querySelectorAll(".step")];
+  steps.forEach((el, i) => {
+    const t = setTimeout(() => el.classList.add("reveal"), i * delay);
+    state.timers.push(t);
+  });
+}
+
+function currentCase() {
+  return state.data.cases.find((c) => c.id === state.currentId);
+}
+
+function renderInbox() {
+  const list = $("#case-list");
+  list.innerHTML = "";
+  state.data.cases.forEach((c) => {
+    const li = document.createElement("li");
+    li.className = `case-item${c.id === state.currentId ? " active" : ""}`;
+    li.tabIndex = 0;
+    li.dataset.id = c.id;
+    const flag = (ok) => `<span class="flag ${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</span>`;
+    li.innerHTML = `
+      <div class="case-top">
+        <span class="dot ${esc(c.expected_category)}"></span>
+        <span class="muted">${esc(c.id)}</span>
+        <span class="case-flags">
+          <span class="muted small">base</span>${flag(c.baseline.correct)}
+          <span class="muted small">agent</span>${flag(c.agent.correct)}
+        </span>
+      </div>
+      <div class="case-snippet">${esc(c.message)}</div>
+    `;
+    const go = () => selectCase(c.id);
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+    list.appendChild(li);
+  });
+  $("#inbox-count").textContent = `${state.data.cases.length} messages`;
+}
+
+function renderOutcome(c) {
+  const a = c.agent;
+  const body = $("#outcome-body");
+  const correct = a.action === c.expected_action;
+  const key = `${c.id}:${a.action}`;
+  const approved = state.approved.has(key);
+
+  const badge = `<span class="action-badge ${esc(a.action)}">${esc(ACTION_LABEL[a.action] || a.action)}</span>`;
+  const verdict = `<div class="verdict ${correct ? "ok" : "bad"}">
+    ${correct ? "Correct action" : `Wrong action — expected <strong>${esc(c.expected_action)}</strong>`}
+  </div>`;
+
+  let detail = "";
+  if (a.action === "draft") {
+    detail = `
+      <textarea class="draft" id="draft-text" spellcheck="false">${esc(a.draft)}</textarea>
+      <div class="actions">
+        <button class="btn primary" id="approve">${approved ? "Approved ✓" : "Approve draft"}</button>
+        <button class="btn" id="copy">Copy</button>
+      </div>
+      <p class="note" id="approve-note">${approved ? "Approved in this demo — nothing was sent." : "Human approval required. Nothing is sent automatically."}</p>
+    `;
+  } else if (a.action === "escalate") {
+    const reason = (buildSteps(a.trace)[0]?.args?.reason) || "Emergency detected";
+    detail = `
+      <p class="small" style="margin-top:10px">Reason: <strong>${esc(reason)}</strong></p>
+      <p class="note">In production this pages the on-call tech and opens a ticket. No customer reply is sent.</p>
+    `;
+  } else if (a.action === "spam") {
+    detail = `
+      <p class="note" style="margin-top:10px">Sender is not contacted. Message is archived as spam.</p>
+    `;
+  } else {
+    detail = `<p class="note" style="margin-top:10px">The run failed; see the timeline for the error.</p>`;
+  }
+
+  body.innerHTML = `
+    ${badge}
+    ${verdict}
+    ${detail}
+    <div class="stats">
+      <div class="stat"><div class="k">Steps</div><div class="v">${a.steps}</div></div>
+      <div class="stat"><div class="k">Tool calls</div><div class="v">${a.tool_calls.length}</div></div>
+      <div class="stat"><div class="k">Cost / msg</div><div class="v">${money(a.cost_usd)}</div></div>
+    </div>
+  `;
+
+  const approve = $("#approve");
+  if (approve) {
+    approve.addEventListener("click", () => {
+      state.approved.add(key);
+      approve.textContent = "Approved ✓";
+      $("#approve-note").textContent = "Approved in this demo — nothing was sent.";
+    });
+  }
+  const copy = $("#copy");
+  if (copy) {
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("#draft-text").value);
+        copy.textContent = "Copied";
+        setTimeout(() => { copy.textContent = "Copy"; }, 1200);
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+    });
+  }
+}
+
+function renderTimeline(c, { animate: shouldAnimate = true } = {}) {
+  stopTimers();
+  const timeline = $("#timeline");
+  timeline.innerHTML = "";
+
+  if ($("#baseline-toggle").checked) {
+    timeline.appendChild(baselineEl(c.baseline));
+  }
+
+  const steps = buildSteps(c.agent.trace);
+  if (!steps.length) {
+    timeline.appendChild(baselineEl({
+      action: c.agent.action,
+      draft: c.agent.draft,
+    }));
+  } else {
+    steps.forEach((s, i) => timeline.appendChild(stepEl(s, i + 1)));
+  }
+
+  if (shouldAnimate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    animate(timeline);
+  } else {
+    revealAll(timeline);
+  }
+}
+
+function selectCase(id, { replay = true } = {}) {
+  state.currentId = id;
+  const c = currentCase();
+  if (!c) return;
+
+  [...document.querySelectorAll(".case-item")].forEach((el) => {
+    el.classList.toggle("active", el.dataset.id === id);
+  });
+
+  const pill = $("#expected-pill");
+  pill.textContent = `expected: ${c.expected_action}`;
+  pill.className = `pill ${c.expected_category}`;
+  $("#case-id").textContent = c.notes || "";
+  $("#message-text").textContent = c.message;
+
+  renderTimeline(c, { animate: replay });
+  renderOutcome(c);
+}
+
+function replayCurrent() {
+  const c = currentCase();
+  if (c) renderTimeline(c, { animate: true });
+}
+
+function wireControls() {
+  $("#play").addEventListener("click", replayCurrent);
+  $("#skip").addEventListener("click", () => {
+    stopTimers();
+    revealAll($("#timeline"));
+  });
+  $("#baseline-toggle").addEventListener("change", () => {
+    const c = currentCase();
+    if (c) renderTimeline(c, { animate: false });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("textarea, input")) return;
+    const idx = state.data.cases.findIndex((c) => c.id === state.currentId);
+    if (e.key === "ArrowDown" && idx < state.data.cases.length - 1) {
+      e.preventDefault();
+      selectCase(state.data.cases[idx + 1].id);
+    }
+    if (e.key === "ArrowUp" && idx > 0) {
+      e.preventDefault();
+      selectCase(state.data.cases[idx - 1].id);
+    }
+  });
+}
+
+function switchView(name) {
+  const demo = name === "demo";
+  $("#view-demo").hidden = !demo;
+  $("#view-results").hidden = demo;
+  $("#tab-demo").classList.toggle("active", demo);
+  $("#tab-results").classList.toggle("active", !demo);
+  $("#tab-demo").setAttribute("aria-selected", String(demo));
+  $("#tab-results").setAttribute("aria-selected", String(!demo));
+}
+
+function metricCard(k, v, sub) {
+  return `<div class="metric"><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
+}
+
+function barRow(label, agentValue, baseValue) {
+  const pct = (x) => `${Math.max(0, Math.min(1, x)) * 100}%`;
+  const fmt = (x) => `${(x * 100).toFixed(x === 0 || x === 1 ? 0 : 1)}%`;
+  return `
+    <div class="bar-row">
+      <div class="bar-label">${esc(label)}</div>
+      <div class="bar-track">
+        <div class="bar agent"><span style="width:${pct(agentValue)}"></span></div>
+        <div class="bar base"><span style="width:${pct(baseValue)}"></span></div>
+      </div>
+      <div class="bar-value">${fmt(agentValue)} / ${fmt(baseValue)}</div>
+    </div>`;
+}
+
+function renderResults() {
+  const { metrics, cases, meta } = state.data;
+  const agent = metrics.agent;
+  const base = metrics.baseline;
+
+  const emergency = cases.filter((c) => c.expected_action === "escalate");
+  const missed = (system) => emergency.filter((c) => c[system].action !== "escalate").length;
+
+  $("#metric-cards").innerHTML = [
+    metricCard("Success rate", `${(agent.success_rate * 100).toFixed(1)}%`, `baseline ${(base.success_rate * 100).toFixed(1)}%`),
+    metricCard("Cost / 1,000 leads", money(agent.avg_cost_usd * 1000), `baseline ${money(base.avg_cost_usd * 1000)}`),
+    metricCard("Misrouted / 1,000", Math.round((1 - agent.success_rate) * 1000), `baseline ${Math.round((1 - base.success_rate) * 1000)}`),
+    metricCard("Emergency misses", `${missed("agent")} of ${emergency.length}`, `baseline ${missed("baseline")} of ${emergency.length}`),
+  ].join("");
+
+  $("#bars").innerHTML = `
+    <div class="bar-legend"><span>● agent</span><span>● baseline</span></div>
+    ${barRow("Success", agent.success_rate, base.success_rate)}
+    ${barRow("Action accuracy", agent.action_accuracy, base.action_accuracy)}
+    ${barRow("Category accuracy", agent.category_accuracy, base.category_accuracy)}
+    ${barRow("Hallucination", agent.hallucination_rate, base.hallucination_rate)}
+  `;
+
+  const rows = cases.map((c) => {
+    const cell = (system) => {
+      const r = c[system];
+      return `<span class="chip ${r.correct ? "ok" : "bad"}">${esc(r.action)}${r.correct ? "" : " ✗"}</span>`;
+    };
+    return `<tr>
+      <td class="muted">${esc(c.id)}</td>
+      <td class="msg">${esc(c.message)}</td>
+      <td>${esc(c.expected_action)}</td>
+      <td>${cell("baseline")}</td>
+      <td>${cell("agent")}</td>
+    </tr>`;
+  }).join("");
+  $("#case-table tbody").innerHTML = rows;
+
+  $("#results-note").textContent = `${meta.n} cases · ${shortModel(meta.model)}`;
+}
+
+async function init() {
+  try {
+    const res = await fetch("data/demo.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.data = await res.json();
+  } catch (err) {
+    $("#run-badge").textContent = "Data not loaded";
+    $("#timeline").innerHTML = `<div class="step reveal"><div class="step-head">Cannot load <span class="tool">data/demo.json</span></div>
+      <p class="note">Serve this folder over HTTP (<code>python3 -m http.server</code>) instead of opening the file directly. ${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const { meta } = state.data;
+  $("#run-badge").textContent = `Recorded · ${shortModel(meta.model)} · ${meta.n} cases`;
+  $("#foot-note").textContent = `${meta.note} Recorded ${meta.recorded} · dataset ${meta.dataset}. Fictional business data; output is a draft for human approval.`;
+
+  renderInbox();
+  renderResults();
+  wireControls();
+  $("#tab-demo").addEventListener("click", () => switchView("demo"));
+  $("#tab-results").addEventListener("click", () => switchView("results"));
+
+  selectCase(state.data.cases[0].id);
+}
+
+init();

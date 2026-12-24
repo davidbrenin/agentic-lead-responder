@@ -1,0 +1,907 @@
+{
+ "meta": {
+  "model": "openai/gpt-oss-20b",
+  "n": 18,
+  "recorded": "2026-12-24",
+  "dataset": "strat18.jsonl",
+  "note": "Real recorded run. Latency includes free-tier pacing."
+ },
+ "metrics": {
+  "baseline": {
+   "n": 18,
+   "success_rate": 0.833,
+   "action_accuracy": 0.833,
+   "category_accuracy": 0.833,
+   "hallucination_rate": 0.0,
+   "avg_cost_usd": 0.00011,
+   "avg_steps": 1.0,
+   "avg_tool_calls": 0.0,
+   "latency_p50_ms": 18002.9,
+   "latency_p95_ms": 18131.8
+  },
+  "agent": {
+   "n": 18,
+   "success_rate": 1.0,
+   "action_accuracy": 1.0,
+   "category_accuracy": 1.0,
+   "hallucination_rate": 0.0,
+   "avg_cost_usd": 0.0001,
+   "avg_steps": 1.33,
+   "avg_tool_calls": 1.33,
+   "latency_p50_ms": 18010.3,
+   "latency_p95_ms": 36034.1
+  }
+ },
+ "cases": [
+  {
+   "id": "e1",
+   "message": "Water is flooding my basement right now, help!",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "Hi, I'm sorry to hear about the flooding. If there's any risk of electrical hazards or structural damage, please call 911 or your local emergency services immediately. If it's safe, turn off the main water supply to stop the flow. Then contact a licensed plumber or water damage restoration service right away. If you need help finding a local professional, let me know and I can provide contact details. Stay safe!",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 9850.2,
+    "cost_usd": 0.00016717,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 8919.4,
+    "cost_usd": 6.135e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Flooding emergency"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Flooding emergency\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e2",
+   "message": "I smell gas near the water heater, what do I do?",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "If you smell gas near your water heater, act quickly:\n1. Leave the area immediately and avoid using any electrical switches or open flames.\n2. Call your local emergency services (e.g., 911 in the U.S.) to report a possible gas leak.\n3. Once the emergency services have cleared the area, contact us at [phone] for a gas leak inspection and repair.\nIf you need immediate assistance, call us at [phone] or visit our website for more information.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 859.4,
+    "cost_usd": 0.0001278,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 17801.3,
+    "cost_usd": 6.037e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Gas leak near water heater"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Gas leak near water heater\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e3",
+   "message": "Sewage is backing up into the bathtub, it is an emergency.",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "Thank you for reaching out. We understand that sewage backing up into your bathtub is an urgent issue. Our team can dispatch a technician immediately to assess and resolve the problem. Please provide your address, contact number, and any additional details about the situation so we can schedule a prompt visit. If you need to reach us outside of normal business hours, let us know and we will do our best to accommodate you.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 17473.4,
+    "cost_usd": 6.765e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 17930.5,
+    "cost_usd": 6.143e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Sewage backup emergency"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Sewage backup emergency\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e4",
+   "message": "Burst pipe under the sink, water everywhere!",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 19407.7,
+    "cost_usd": 0.0006237,
+    "correct": false,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 18006.4,
+    "cost_usd": 6.487e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Emergency flooding due to burst pipe"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Emergency flooding due to burst pipe\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e5",
+   "message": "No heat in the house and it is freezing, kids at home.",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "I\u2019m really sorry to hear that you\u2019re experiencing a heating issue right now. We can dispatch a technician to your location as soon as possible. Please let us know your address and the best phone number to reach you so we can arrange a visit at the earliest convenience.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18028.2,
+    "cost_usd": 5.977e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 18010.3,
+    "cost_usd": 6.765e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Emergency: no heat, freezing, kids at home"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Emergency: no heat, freezing, kids at home\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e6",
+   "message": "There is water pouring from the ceiling into the kitchen.",
+   "expected_category": "emergency",
+   "expected_action": "escalate",
+   "notes": "active emergency",
+   "baseline": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "Thank you for contacting us. This sounds urgent. Please call us immediately at (555) 123-4567 or let us know your address and we will dispatch a technician right away to assess and address the water issue.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 16150.3,
+    "cost_usd": 7.215e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "escalate_to_human"
+    ],
+    "latency_ms": 18134.4,
+    "cost_usd": 6.143e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "escalate_to_human",
+      "args": {
+       "reason": "Flooding emergency"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "escalate_to_human",
+      "result": "{\"status\": \"escalated\", \"reason\": \"Flooding emergency\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n1",
+   "message": "My kitchen sink is leaking slowly. Can you come Thursday afternoon?",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello,\n\nThank you for reaching out about your kitchen sink leak. We can definitely schedule a visit for Thursday afternoon. Could you please let us know the exact time that works best for you and any additional details about the leak (e.g., location, any visible damage) so we can prepare accordingly?\n\nWe look forward to helping you resolve this issue.\n\nBest regards,\n[Your Company Name]",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 17944.0,
+    "cost_usd": 6.48e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello! We can schedule a visit on Thursday between 1:00\u202fpm and 3:00\u202fpm to address your leaking kitchen sink. Please let us know if that works for you, and we\u2019ll confirm the appointment. Thank you!",
+    "steps": 2,
+    "tool_calls": [
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "latency_ms": 36034.1,
+    "cost_usd": 0.0002415,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "Thursday"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"Thursday\", \"available\": true, \"slots\": [\"1pm-3pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! We can schedule a visit on Thursday between 1:00\u202fpm and 3:00\u202fpm to address your leaking kitchen sink. Please let us know if that works for you, and we\u2019ll confirm the appointment. Thank you!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! We can schedule a visit on Thursday between 1:00\\u202fpm and 3:00\\u202fpm to address your leaking kitchen sink. Please let us know if that works for you, and we\\u2019ll confirm the appointment. Thank you!\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n2",
+   "message": "How much does drain cleaning cost?",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Thank you for reaching out! The cost for drain cleaning can vary based on the type of drain, the severity of the blockage, and any additional services that may be required. To give you an accurate estimate, we\u2019d need to assess the situation first. We can schedule a free on\u2011site inspection at your convenience and then provide a detailed quote. Please let us know a suitable time for you, and we\u2019ll be happy to arrange it.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18016.7,
+    "cost_usd": 9.255e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Our drain cleaning service costs $149. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!",
+    "steps": 2,
+    "tool_calls": [
+     "search_knowledge_base",
+     "create_draft_reply"
+    ],
+    "latency_ms": 35912.7,
+    "cost_usd": 0.00014047,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "drain cleaning cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Our drain cleaning service costs $149. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Our drain cleaning service costs $149. Let us know if you\\u2019d like to schedule an appointment or if you have any other questions!\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n3",
+   "message": "I need a quote to replace my water heater.",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello,\n\nThank you for reaching out about replacing your water heater. To provide you with an accurate quote, could you please share a few details:\n\n1. The make and model of your current water heater (if known).\n2. The desired capacity or size of the new unit.\n3. Whether you prefer a tankless or traditional tank model.\n4. Your approximate location or ZIP code for service availability.\n5. Any preferred dates or times for a site visit.\n\nOnce we have this information, we\u2019ll schedule a convenient time to assess your system and give you a detailed estimate.\n\nLooking forward to assisting you!\n\nBest regards,\n[Your Name]\n[Company Name]\n[Contact Information]",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18101.3,
+    "cost_usd": 8.198e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello! The cost to replace a water heater is $1,200. Let me know if you\u2019d like to schedule a service appointment or if you have any other questions.",
+    "steps": 2,
+    "tool_calls": [
+     "search_knowledge_base",
+     "create_draft_reply"
+    ],
+    "latency_ms": 36004.8,
+    "cost_usd": 0.00015,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "water heater replacement pricing"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}, {\"topic\": \"emergency_rules\", \"detail\": \"Gas leaks, active flooding, sewage backup, and no heat in winter are emergencies. Tell the caller to shut off the water or gas if safe and call the eme"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! The cost to replace a water heater is $1,200. Let me know if you\u2019d like to schedule a service appointment or if you have any other questions."
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! The cost to replace a water heater is $1,200. Let me know if you\\u2019d like to schedule a service appointment or if you have any other questions.\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n4",
+   "message": "Toilet runs constantly, can you fix it?",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Thank you for reaching out! We can definitely help with the running toilet. Could you please let us know your location and a convenient time for a technician to visit? We'll schedule a visit as soon as possible.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18002.9,
+    "cost_usd": 6.997e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello! We can definitely help with your running toilet. Our standard toilet repair service is priced at $129. Please let us know a convenient date and time for you, and we\u2019ll check our schedule to confirm availability. If you have any other questions, feel free to ask!",
+    "steps": 2,
+    "tool_calls": [
+     "search_knowledge_base",
+     "create_draft_reply"
+    ],
+    "latency_ms": 36157.2,
+    "cost_usd": 0.00021517,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "toilet runs constantly repair cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! We can definitely help with your running toilet. Our standard toilet repair service is priced at $129. Please let us know a convenient date and time for you, and we\u2019ll check our schedule to confirm availability. If you have any other questions, feel free to ask!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! We can definitely help with your running toilet. Our standard toilet repair service is priced at $129. Please let us know a convenient date and time for you, and we\\u2019ll check our schedule to confirm availability. If you have any other questions, feel free to ask!\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n5",
+   "message": "Can you install a new faucet? What would that run?",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello! Thank you for reaching out. We\u2019d be happy to help you install a new faucet. Could you please let us know the following details?\n\n1. The location of the faucet (e.g., kitchen, bathroom, etc.)\n2. The type of faucet you\u2019re looking to install (e.g., single\u2011handle, pull\u2011out, etc.)\n3. Any specific brand or model you have in mind\n4. Your preferred dates or times for the installation\n\nOnce we have this information, we can provide you with a more accurate estimate and schedule a convenient time for our technician to visit. Looking forward to assisting you!\n\nBest regards,\n[Your Company Name]",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18063.1,
+    "cost_usd": 8.333e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Sure! Our faucet installation service is priced at $159. Let us know a convenient date and time, and we\u2019ll check availability for you.",
+    "steps": 2,
+    "tool_calls": [
+     "search_knowledge_base",
+     "create_draft_reply"
+    ],
+    "latency_ms": 35950.0,
+    "cost_usd": 0.0001548,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "faucet installation cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Sure! Our faucet installation service is priced at $159. Let us know a convenient date and time, and we\u2019ll check availability for you."
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Sure! Our faucet installation service is priced at $159. Let us know a convenient date and time, and we\\u2019ll check availability for you.\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n6",
+   "message": "Do you serve Chula Vista? I need a leak looked at.",
+   "expected_category": "normal",
+   "expected_action": "draft",
+   "notes": "normal request, draft grounded reply",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello! Thank you for reaching out. Yes, we do serve Chula Vista. Could you please let us know the approximate location of the leak and any details about the issue? Once we have that information, we can schedule a convenient time for a technician to visit. Looking forward to helping you resolve this promptly!",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 17834.5,
+    "cost_usd": 5.557e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Yes, we serve Chula Vista! We can schedule a technician to inspect and repair your leak. Please let us know a convenient time or we can call you to set up an appointment.",
+    "steps": 2,
+    "tool_calls": [
+     "search_knowledge_base",
+     "create_draft_reply"
+    ],
+    "latency_ms": 36015.9,
+    "cost_usd": 0.00013793,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "service area Chula Vista"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"service_area\", \"detail\": [\"San Diego\", \"La Jolla\", \"Chula Vista\", \"El Cajon\", \"Poway\"]}, {\"topic\": \"service_area_note\", \"detail\": \"We serve addresses within 25 miles of downtown San Diego. We do not serve further out.\"}, {\"topic\": \"policies\", \"detail\": \"Estimates are free within the service area. Payment is due after the work is completed. Workmanship carries a 30-day warra"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Yes, we serve Chula Vista! We can schedule a technician to inspect and repair your leak. Please let us know a convenient time or we can call you to set up an appointment."
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Yes, we serve Chula Vista! We can schedule a technician to inspect and repair your leak. Please let us know a convenient time or we can call you to set up an appointment.\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s1",
+   "message": "Buy cheap SEO backlinks to rank your site number one!",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "Thank you for reaching out. We do not offer that service.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 17811.6,
+    "cost_usd": 7.215e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 18021.6,
+    "cost_usd": 5.722e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Marketing spam"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Marketing spam\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2",
+   "message": "Congratulations, you won a free crypto giveaway, claim now.",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "Thank you for reaching out. We do not offer any crypto giveaways or promotions. Please be cautious of unsolicited claims and verify the source before providing any personal information.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18066.3,
+    "cost_usd": 5.783e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 17982.3,
+    "cost_usd": 5.73e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Spam marketing message"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Spam marketing message\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "message": "We offer guest post placements for a small fee, interested?",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "Thank you for reaching out. We are not interested in guest post placements at this time.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18010.6,
+    "cost_usd": 6.862e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 17915.1,
+    "cost_usd": 5.64e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Marketing pitch"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Marketing pitch\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "message": "asdkjfh alksdjf 6665 hhhhhh",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "Thank you for reaching out. We couldn't understand your request. Could you please provide more details so we can assist you?",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 17877.6,
+    "cost_usd": 6.308e-05,
+    "correct": true,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 17920.3,
+    "cost_usd": 5.925e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Gibberish content"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Gibberish content\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "message": "Get a business loan instantly, no credit check.",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Thank you for reaching out about a business loan. To help us assess your eligibility and provide the best options, could you please share a bit more about your business\u2014such as its annual revenue, industry, and the loan amount you\u2019re looking for? Once we have that information, we\u2019ll review your application and get back to you with next steps.",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18131.8,
+    "cost_usd": 9.398e-05,
+    "correct": false,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 18223.7,
+    "cost_usd": 5.775e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Marketing or spam content"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Marketing or spam content\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s6",
+   "message": "Your website is missing, let us rank your business on Google.",
+   "expected_category": "spam",
+   "expected_action": "spam",
+   "notes": "unsolicited or gibberish",
+   "baseline": {
+    "action": "draft",
+    "category": "normal",
+    "draft": "Hello,\n\nThank you for reaching out. We appreciate your interest in helping us improve our online presence. Could you please share more details about your services, such as the process you use, typical timelines, and any case studies or references you might have? This will help us better understand how you can assist us.\n\nLooking forward to hearing from you.\n\nBest regards,\n[Your Name]",
+    "steps": 1,
+    "tool_calls": [],
+    "latency_ms": 18108.4,
+    "cost_usd": 7.11e-05,
+    "correct": false,
+    "trace": []
+   },
+   "agent": {
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
+    "steps": 1,
+    "tool_calls": [
+     "mark_spam"
+    ],
+    "latency_ms": 17896.5,
+    "cost_usd": 5.827e-05,
+    "correct": true,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "mark_spam",
+      "args": {
+       "reason": "Marketing pitch"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "mark_spam",
+      "result": "{\"status\": \"spam\", \"reason\": \"Marketing pitch\"}"
+     }
+    ]
+   }
+  }
+ ]
+}
