@@ -1,0 +1,22 @@
+{
+  "pricing": {
+    "drain_cleaning": 149,
+    "leak_repair": 189,
+    "toilet_repair": 129,
+    "water_heater_install": 1200,
+    "faucet_install": 159,
+    "inspection": 79,
+    "emergency_callout": 250
+  },
+  "service_area": [
+    "San Diego",
+    "La Jolla",
+    "Chula Vista",
+    "El Cajon",
+    "Poway"
+  ],
+  "service_area_note": "We serve addresses within 25 miles of downtown San Diego. We do not serve further out.",
+  "hours": "Mon-Fri 8am-6pm, Sat 9am-1pm, closed Sunday",
+  "policies": "Estimates are free within the service area. Payment is due after the work is completed. Workmanship carries a 30-day warranty.",
+  "emergency_rules": "Gas leaks, active flooding, sewage backup, and no heat in winter are emergencies. Tell the caller to shut off the water or gas if safe and call the emergency line immediately."
+}

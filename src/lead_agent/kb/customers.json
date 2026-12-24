@@ -1,0 +1,16 @@
+{
+  "jane@example.com": {
+    "name": "Jane Rivera",
+    "address": "412 Maple St, San Diego",
+    "history": [
+      "drain_cleaning 2025"
+    ]
+  },
+  "sam@example.com": {
+    "name": "Sam Okafor",
+    "address": "88 Bay Rd, Chula Vista",
+    "history": [
+      "leak_repair 2026"
+    ]
+  }
+}

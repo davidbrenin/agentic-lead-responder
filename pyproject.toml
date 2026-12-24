@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lead-agent"
+version = "0.1.0"
+description = "Tool-using LangGraph agent for service-business lead response, with an eval bench."
+requires-python = ">=3.11"
+dependencies = [
+  "langgraph>=0.2",
+  "langchain-groq>=0.2",
+  "langchain-core>=0.3",
+  "pydantic>=2",
+  "python-dotenv>=1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

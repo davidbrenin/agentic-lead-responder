@@ -1,0 +1,52 @@
+import json
+import time
+
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from lead_agent.agent import build_graph
+from lead_agent.tools import ACTION_BY_TOOL, CATEGORY_BY_ACTION
+from lead_agent.tracing import summarize
+
+
+def run_agent(message, graph=None, mock=False):
+    graph = graph or build_graph(mock=mock)
+    start = time.perf_counter()
+    try:
+        state = graph.invoke({"messages": [HumanMessage(content=message)]}, config={"recursion_limit": 25})
+    except Exception as err:
+        return {
+            "category": "error",
+            "action": "error",
+            "draft": "",
+            "tool_calls": [],
+            "steps": 0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "latency_ms": (time.perf_counter() - start) * 1000,
+            "trace": [{"type": "error", "error": str(err)[:300]}],
+        }
+    latency = (time.perf_counter() - start) * 1000
+    s = summarize(state["messages"])
+    action = "draft"
+    for name in s["tool_calls"]:
+        if name in ACTION_BY_TOOL:
+            action = ACTION_BY_TOOL[name]
+    draft = ""
+    for m in state["messages"]:
+        if isinstance(m, ToolMessage) and m.name == "create_draft_reply":
+            try:
+                draft = json.loads(m.content).get("draft", "")
+            except Exception:
+                draft = m.content
+    steps = sum(1 for m in state["messages"] if isinstance(m, AIMessage) and m.tool_calls)
+    return {
+        "category": CATEGORY_BY_ACTION[action],
+        "action": action,
+        "draft": draft,
+        "tool_calls": s["tool_calls"],
+        "steps": steps,
+        "tokens_in": s["tokens_in"],
+        "tokens_out": s["tokens_out"],
+        "latency_ms": latency,
+        "trace": s["trace"],
+    }
