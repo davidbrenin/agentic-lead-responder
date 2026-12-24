@@ -288,6 +288,23 @@ function wireCompose() {
   const status = $("#live-status");
   const button = $("#run-live");
 
+  const probe = async () => {
+    try {
+      const res = await fetch("/api/run", { cache: "no-store" });
+      const type = res.headers.get("content-type") || "";
+      if (!res.ok || !type.includes("application/json")) throw new Error("offline");
+      const data = await res.json();
+      status.textContent = data.mock
+        ? "Mock mode — runs use the offline model, no API calls."
+        : "Live mode ready — type a message and run it.";
+      status.className = "small ok";
+    } catch {
+      status.textContent = "Static replay only. Run python demo/serve.py for live input.";
+      status.className = "muted small";
+    }
+  };
+  probe();
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = $("#compose-text").value.trim();
@@ -303,13 +320,15 @@ function wireCompose() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
       });
+      const type = res.headers.get("content-type") || "";
+      if (!type.includes("application/json")) throw new Error("__offline__");
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       renderLive(data);
       status.textContent = "Live run complete.";
       status.className = "small ok";
     } catch (err) {
-      const offline = /Failed to fetch|NetworkError|load failed/i.test(err.message);
+      const offline = /__offline__|Failed to fetch|NetworkError|load failed/i.test(err.message);
       status.textContent = offline
         ? "Live mode needs the local server: python demo/serve.py"
         : `Live run failed: ${err.message}`;

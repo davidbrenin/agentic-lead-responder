@@ -52,6 +52,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DEMO), **kwargs)
 
+    def do_GET(self):  # noqa: N802
+        if self.path == "/api/run":
+            self._json(200, {"live": True, "mock": MOCK})
+            return
+        super().do_GET()
+
     def do_POST(self):  # noqa: N802
         if self.path != "/api/run":
             self._json(404, {"error": "not found"})
