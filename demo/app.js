@@ -294,13 +294,13 @@ function wireCompose() {
       const type = res.headers.get("content-type") || "";
       if (!res.ok || !type.includes("application/json")) throw new Error("offline");
       const data = await res.json();
+      $("#compose").hidden = false;
       status.textContent = data.mock
         ? "Mock mode — runs use the offline model, no API calls."
         : "Live mode ready — type a message and run it.";
       status.className = "small ok";
     } catch {
-      status.textContent = "Static replay only. Run python demo/serve.py for live input.";
-      status.className = "muted small";
+      $("#compose").hidden = true;
     }
   };
   probe();

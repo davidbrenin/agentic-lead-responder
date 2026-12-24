@@ -54,7 +54,7 @@ python3 -m http.server -d demo 8000   # recorded replay only, no key needed
 python demo/serve.py                  # live mode: type a message, runs agent + baseline
 ```
 
-`serve.py` needs `GROQ_API_KEY` and keeps it server-side; run it on localhost. `--mock` uses the offline model for a keyless check.
+`serve.py` needs `GROQ_API_KEY` and keeps it server-side; run it on localhost. `--mock` uses the offline model for a keyless check. The compose box only appears when that server answers, so static hosting shows the replay alone.
 
 It reads `demo/data/demo.json`, regenerated from a run with:
 
