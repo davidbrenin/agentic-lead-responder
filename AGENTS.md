@@ -46,6 +46,8 @@ Gaps they do not cover and this project targets: real agent loop, Python, evals 
 
 ## Conventions
 
+- Branching: commit and push directly to main only. No feature branches (user instruction).
+
 - Deterministic side effects live in tools; the model never invents prices.
 - Terminal tools: create_draft_reply, escalate_to_human, mark_spam.
 - Keep the eval bench free to run; cache or mock anything paid.

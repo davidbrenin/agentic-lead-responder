@@ -31,7 +31,7 @@ flowchart TD
 
 ## The eval bench
 
-`eval/dataset.jsonl` holds 40 labelled inquiries (10 emergencies, 20 normal, 10 spam). `python -m eval.run_eval` runs two systems over the set and reports:
+`eval/dataset.jsonl` holds 40 labelled inquiries (10 emergencies, 20 normal, 10 spam) and is the canonical benchmark. `eval/strat18.jsonl` is a stratified 18-case slice (6/6/6) for runs where the free-tier quota cannot cover the full set. `python -m eval.run_eval` runs two systems over the set and reports:
 
 | Metric | Meaning |
 |---|---|
