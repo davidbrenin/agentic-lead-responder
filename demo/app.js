@@ -3,6 +3,7 @@ const state = {
   currentId: null,
   timers: [],
   approved: new Set(),
+  liveCase: null,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -107,7 +108,7 @@ function animate(container, delay = 650) {
 }
 
 function currentCase() {
-  return state.data.cases.find((c) => c.id === state.currentId);
+  return state.data.cases.find((c) => c.id === state.currentId) || state.liveCase;
 }
 
 function renderInbox() {
@@ -143,14 +144,17 @@ function renderInbox() {
 function renderOutcome(c) {
   const a = c.agent;
   const body = $("#outcome-body");
-  const correct = a.action === c.expected_action;
+  const hasExpected = Boolean(c.expected_action);
+  const correct = hasExpected ? a.action === c.expected_action : null;
   const key = `${c.id}:${a.action}`;
   const approved = state.approved.has(key);
 
   const badge = `<span class="action-badge ${esc(a.action)}">${esc(ACTION_LABEL[a.action] || a.action)}</span>`;
-  const verdict = `<div class="verdict ${correct ? "ok" : "bad"}">
-    ${correct ? "Correct action" : `Wrong action — expected <strong>${esc(c.expected_action)}</strong>`}
-  </div>`;
+  const verdict = correct === null
+    ? `<div class="verdict neutral">Live run — no ground truth to compare</div>`
+    : `<div class="verdict ${correct ? "ok" : "bad"}">
+        ${correct ? "Correct action" : `Wrong action — expected <strong>${esc(c.expected_action)}</strong>`}
+      </div>`;
 
   let detail = "";
   if (a.action === "draft") {
@@ -235,23 +239,85 @@ function renderTimeline(c, { animate: shouldAnimate = true } = {}) {
   }
 }
 
-function selectCase(id, { replay = true } = {}) {
-  state.currentId = id;
-  const c = currentCase();
-  if (!c) return;
-
-  [...document.querySelectorAll(".case-item")].forEach((el) => {
-    el.classList.toggle("active", el.dataset.id === id);
-  });
-
+function showCase(c, { replay = true } = {}) {
   const pill = $("#expected-pill");
-  pill.textContent = `expected: ${c.expected_action}`;
-  pill.className = `pill ${c.expected_category}`;
-  $("#case-id").textContent = c.notes || "";
+  if (c.expected_action) {
+    pill.textContent = `expected: ${c.expected_action}`;
+    pill.className = `pill ${c.expected_category}`;
+  } else {
+    pill.textContent = c.isMock ? "mock run" : "live run";
+    pill.className = "pill";
+  }
+  $("#case-id").textContent = c.notes || (c.expected_action
+    ? ""
+    : c.isMock ? "mock model · no API call" : "your message · no ground truth");
   $("#message-text").textContent = c.message;
 
   renderTimeline(c, { animate: replay });
   renderOutcome(c);
+}
+
+function selectCase(id, opts) {
+  state.currentId = id;
+  const c = currentCase();
+  if (!c) return;
+  [...document.querySelectorAll(".case-item")].forEach((el) => {
+    el.classList.toggle("active", el.dataset.id === id);
+  });
+  showCase(c, opts);
+}
+
+function renderLive(data) {
+  state.currentId = null;
+  [...document.querySelectorAll(".case-item")].forEach((el) => el.classList.remove("active"));
+  state.liveCase = {
+    id: "live",
+    message: data.message,
+    expected_action: "",
+    expected_category: "",
+    notes: "",
+    isMock: Boolean(data.mock),
+    agent: data.agent,
+    baseline: data.baseline,
+  };
+  showCase(state.liveCase, { replay: true });
+}
+
+function wireCompose() {
+  const form = $("#compose");
+  const status = $("#live-status");
+  const button = $("#run-live");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#compose-text").value.trim();
+    if (!text) return;
+
+    status.textContent = "Running agent and baseline…";
+    status.className = "muted small";
+    button.classList.add("loading");
+
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      renderLive(data);
+      status.textContent = "Live run complete.";
+      status.className = "small ok";
+    } catch (err) {
+      const offline = /Failed to fetch|NetworkError|load failed/i.test(err.message);
+      status.textContent = offline
+        ? "Live mode needs the local server: python demo/serve.py"
+        : `Live run failed: ${err.message}`;
+      status.className = "small err";
+    } finally {
+      button.classList.remove("loading");
+    }
+  });
 }
 
 function replayCurrent() {
@@ -372,6 +438,7 @@ async function init() {
   renderInbox();
   renderResults();
   wireControls();
+  wireCompose();
   $("#tab-demo").addEventListener("click", () => switchView("demo"));
   $("#tab-results").addEventListener("click", () => switchView("results"));
 

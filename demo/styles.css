@@ -178,6 +178,20 @@ pre.result {
 .verdict.ok { background: var(--ok-soft); color: var(--ok); }
 .verdict.bad { background: var(--red-soft); color: var(--red); }
 
+
+.compose { display: grid; gap: 8px; margin-bottom: 12px; }
+.compose textarea {
+  width: 100%; min-height: 56px; padding: 9px 10px; border: 1px solid var(--line);
+  border-radius: 10px; font: inherit; font-size: 13px; line-height: 1.45;
+  resize: vertical; background: #fff;
+}
+.compose textarea:focus { outline: 2px solid #99e3d9; border-color: transparent; }
+.compose-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#live-status.err { color: var(--red); }
+#live-status.ok { color: var(--ok); }
+.verdict.neutral { background: var(--gray-soft); color: var(--gray); }
+.btn.loading { opacity: .6; pointer-events: none; }
+
 textarea.draft {
   width: 100%; min-height: 130px; margin-top: 10px; padding: 10px;
   border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 13px;

@@ -45,6 +45,14 @@
         </label>
       </div>
     </div>
+    <form id="compose" class="compose">
+      <textarea id="compose-text" rows="2" maxlength="1000"
+        placeholder="Try your own message, e.g. “My water heater is leaking in the garage, can you come tomorrow?”"></textarea>
+      <div class="compose-row">
+        <button type="submit" class="btn primary" id="run-live">Run live</button>
+        <span class="muted small" id="live-status">Live mode needs the local server. Recorded replay works anywhere.</span>
+      </div>
+    </form>
     <div class="message-card">
       <div class="message-meta">
         <span class="pill" id="expected-pill"></span>
