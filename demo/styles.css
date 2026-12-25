@@ -240,9 +240,7 @@ td.msg { max-width: 380px; color: #334155; }
 .chip.ok { background: var(--ok-soft); color: var(--ok); }
 .chip.bad { background: var(--red-soft); color: var(--red); }
 
-.foot { padding: 10px 24px 18px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }
-.foot-src a { color: var(--muted); text-decoration: underline; }
-.foot-src a:hover { color: var(--fg); }
+.foot { padding: 10px 24px 18px; font-size: 11.5px; color: var(--muted); }
 
 @media (max-width: 1180px) {
   .view { grid-template-columns: 1fr; }
