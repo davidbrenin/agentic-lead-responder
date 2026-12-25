@@ -84,6 +84,21 @@ python eval/rescore.py report/report.json                  # re-score without re
 python eval/failure_table.py report/report.json            # markdown table of losses
 ```
 
+## What the baseline's 83.3% actually measures
+
+The gap between 100% and 83.3% is three cases: `e4`, `s5`, `s6`. Nothing more. That number also only describes routing on clean input — the baseline has no tools, so it cannot be fault-injected, and the comparison says nothing about the failure mode above.
+
+Measuring what the baseline does instead, from its own recorded drafts:
+
+| | agent | baseline |
+|---|---|---|
+| answered a price/availability question with a real fact | 5 of 6 | 1 of 6 |
+| facts stated that no tool returned, clean cases | 0 of 18 | 1 of 18 |
+
+The baseline scores well partly by not answering. Five of six data questions came back as "it depends, tell me more": safe, and commercially useless for someone asking what a drain cleaning costs. When it does commit, it invents. On `e6`, with water coming through a ceiling, it tells the customer to call `555-123-4567` — a number no tool returned.
+
+So the three numbers worth quoting are routing (1 case apart per 6), answer coverage (5 of 6 against 1 of 6), and truth under bad data (3 of 6 drafts confident and wrong, all invisible to action accuracy).
+
 ## Live demo
 
 `demo/` is a static, client-facing replay of a recorded run: inbox, tool calls, decision, draft for approval, and a results dashboard. No API key and no server needed.
@@ -172,6 +187,7 @@ tests/          # dataset, tools, metrics, offline agent
 - Grounding covers money, times, weekdays, phone numbers, and emails; invented policy prose still passes.
 - Fault results are n=6. The free tier allows 100 requests per day across models, so a full 40-case run takes two days or a paid tier.
 - Staleness is detected from a `stale` marker in the payload, so a provider that returns stale data without flagging it would pass.
+- The baseline cannot be fault-injected, so its equivalent failure is estimated from its own drafts (under-answering and invention), not measured the same way.
 - No live email/CRM delivery; output is a draft record for human approval.
 
 ## Roadmap

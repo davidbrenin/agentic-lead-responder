@@ -78,6 +78,19 @@
     </div>
     <div id="bars" class="bars"></div>
   </section>
+  <section class="panel" id="coverage-panel" hidden>
+    <div class="panel-head">
+      <h2>What the percentages hide</h2>
+      <span class="muted small" id="coverage-note"></span>
+    </div>
+    <p class="muted small">
+      Every clean case varies the customer's message, never the tools. The baseline cannot be
+      fault-injected because it has no tools, so its number only describes routing on clean input.
+      Two things that number leaves out: it dodges questions it cannot answer, and it invents
+      details when pushed.
+    </p>
+    <div class="metrics" id="coverage-cards"></div>
+  </section>
   <section class="panel">
     <div class="panel-head"><h2>Case by case</h2></div>
     <div class="table-wrap">

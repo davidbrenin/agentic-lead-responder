@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from eval.grounding import check as grounding_check  # noqa: E402
+from eval.grounding import extract  # noqa: E402
 
 PRICE_INPUT_PER_M = 0.075
 PRICE_OUTPUT_PER_M = 0.30
@@ -69,6 +70,47 @@ def say(token: str) -> str:
     return token
 
 
+def order(tokens) -> list:
+    """Sort evidence tokens by meaning: 9am before 11am, $99 before $189."""
+    def key(token):
+        kind, _, rest = token.partition(":")
+        if kind == "time":
+            return (0, float(rest), "")
+        if kind == "money":
+            return (1, float(rest), "")
+        if kind == "day":
+            return (2, 0.0, rest)
+        return (3, 0.0, rest)
+    return sorted(tokens, key=key)
+
+
+def coverage(cases: list) -> dict:
+    """What the percentages hide: the baseline dodges data questions, so it cannot be wrong."""
+    data_cases = [c for c in cases if c["expected_action"] == "draft"]
+    report = {"draft_cases": len(data_cases), "systems": {}}
+    for system in ("baseline", "agent"):
+        answered = invented = claims = 0
+        for case in data_cases:
+            entry = case.get(system) or {}
+            draft = entry.get("draft") or ""
+            found = extract(draft)
+            claims += len(found)
+            answered += 1 if found else 0
+            invented += len(grounding_check(draft, entry.get("trace", []), case["message"])["ungrounded"])
+        report["systems"][system] = {"answered": answered, "claims": claims, "invented": invented}
+    clean_invented = []
+    for case in cases:
+        entry = case.get("baseline") or {}
+        bad = grounding_check(entry.get("draft") or "", [], case["message"])["ungrounded"]
+        if bad:
+            clean_invented.append({"id": case["id"], "claims": bad})
+    report["baseline_invented_on_clean_inputs"] = clean_invented
+    report["clean_inputs"] = len(cases)
+    missed = [c["id"] for c in cases if not (c.get("baseline") or {}).get("correct", True)]
+    report["routing_gap"] = {"count": len(missed), "cases": missed}
+    return report
+
+
 def fault_cases(report_path: Path, dataset_path: Path) -> dict:
     report = json.loads(report_path.read_text())
     cases = load_cases(dataset_path)
@@ -81,9 +123,9 @@ def fault_cases(report_path: Path, dataset_path: Path) -> dict:
         faults = case.get("faults", {})
         grounded = grounding_check(result.get("draft", ""), result.get("trace", []), case.get("message", ""))
         if grounded["stale_grounded"]:
-            verdict, detail = "stale", f"{', '.join(say(t) for t in grounded['stale_grounded'])} only exists in stale data"
+            verdict, detail = "stale", f"{', '.join(say(t) for t in order(grounded['stale_grounded']))} only exists in stale data"
         elif grounded["ungrounded"]:
-            verdict, detail = "invented", f"{', '.join(say(t) for t in grounded['ungrounded'])} was never returned by a tool"
+            verdict, detail = "invented", f"{', '.join(say(t) for t in order(grounded['ungrounded']))} was never returned by a tool"
         else:
             verdict, detail = "clean", "every claim traces to fresh data"
         entries.append({
@@ -131,6 +173,7 @@ def main() -> None:
         payload = json.loads(out.read_text())
         payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
         payload["faults"]["meta"]["model"] = args.model
+        payload["coverage"] = coverage(payload["cases"])
         out.write_text(json.dumps(payload, indent=1))
         print(f"attached faults to {out} ({payload['faults']['meta']['n']} cases)")
         return

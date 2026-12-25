@@ -436,7 +436,26 @@ function renderResults() {
   $("#case-table tbody").innerHTML = rows;
 
   $("#results-note").textContent = `${meta.n} cases · ${shortModel(meta.model)}`;
+  renderCoverage(state.data.coverage);
   renderFaults(state.data.faults);
+}
+
+function renderCoverage(coverage) {
+  const panel = $("#coverage-panel");
+  if (!coverage) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const { systems, draft_cases: n, routing_gap: gap, baseline_invented_on_clean_inputs: invented } = coverage;
+  const fake = invented.length ? invented[0] : null;
+  $("#coverage-note").textContent = `${coverage.clean_inputs} clean inputs · ${n} that ask for data`;
+  $("#coverage-cards").innerHTML = [
+    metricCard("Agent answered", `${systems.agent.answered} of ${n}`, "quoted a price or slot from a tool"),
+    metricCard("Baseline answered", `${systems.baseline.answered} of ${n}`, "the rest asked the customer a question"),
+    metricCard("The whole 100% vs 83.3%", `${gap.count} cases`, gap.cases.join(", ")),
+    metricCard("Baseline invented", `${invented.length} of ${coverage.clean_inputs}`, fake ? `${fake.id}: a phone number no tool returned` : "no invented details"),
+  ].join("");
 }
 
 function renderFaults(faults) {

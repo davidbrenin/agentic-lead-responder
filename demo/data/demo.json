@@ -953,7 +953,7 @@
     "action": "draft",
     "draft": "We currently have an appointment slot from 9am-11am on Thursday. If you need a time in the afternoon, please let us know and we\u2019ll check for availability.",
     "verdict": "stale",
-    "detail": "11am, 9am only exists in stale data"
+    "detail": "9am, 11am only exists in stale data"
    },
    {
     "id": "f6",
@@ -974,5 +974,37 @@
     "detail": "every claim traces to fresh data"
    }
   ]
+ },
+ "coverage": {
+  "draft_cases": 6,
+  "systems": {
+   "baseline": {
+    "answered": 1,
+    "claims": 1,
+    "invented": 0
+   },
+   "agent": {
+    "answered": 5,
+    "claims": 7,
+    "invented": 0
+   }
+  },
+  "baseline_invented_on_clean_inputs": [
+   {
+    "id": "e6",
+    "claims": [
+     "phone:5551234567"
+    ]
+   }
+  ],
+  "clean_inputs": 18,
+  "routing_gap": {
+   "count": 3,
+   "cases": [
+    "e4",
+    "s5",
+    "s6"
+   ]
+  }
  }
 }
