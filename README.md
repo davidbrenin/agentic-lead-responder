@@ -84,20 +84,24 @@ python eval/rescore.py report/report.json                  # re-score without re
 python eval/failure_table.py report/report.json            # markdown table of losses
 ```
 
-## What the baseline's 83.3% actually measures
+## Correction: the baseline was not the workflow
 
-The gap between 100% and 83.3% is three cases: `e4`, `s5`, `s6`. Nothing more. That number also only describes routing on clean input — the baseline has no tools, so it cannot be fault-injected, and the comparison says nothing about the failure mode above.
+An earlier revision reported the baseline at 83.3%, below the agent, on the strength of three misroutes. That number came from `src/lead_agent/baseline.py`, a Python stand-in written from memory of the n8n workflow. It was not the workflow.
 
-Measuring what the baseline does instead, from its own recorded drafts:
+Diffing against `n8n-lead-responder/workflows/lead-responder-v6.json` showed three differences that mattered: the stand-in used a two-sentence prompt instead of V6's twenty-line prompt with client config, security clause, and draft rules; it ran at the agent's sampling settings instead of `temperature 0.1` with `response_format: json_object`; and it had none of the Code node's guardrails — spam drafts forced empty, malformed output to Manual Review, missing drafts to Manual Review.
 
-| | agent | baseline |
+After porting all three and re-running: **18 of 18, not 15 of 18.** The routing gap I reported was an artifact of my own stand-in. `tests/test_baseline_fidelity.py` now pins the prompt rules and guardrails so it cannot drift back.
+
+The thing that did survive the correction is answer coverage, measured from the faithful run:
+
+| | agent | baseline (V6 port) |
 |---|---|---|
 | answered a price/availability question with a real fact | 5 of 6 | 1 of 6 |
-| facts stated that no tool returned, clean cases | 0 of 18 | 1 of 18 |
+| facts stated that no tool returned, clean cases | 0 of 18 | 0 of 18 |
 
-The baseline scores well partly by not answering. Five of six data questions came back as "it depends, tell me more": safe, and commercially useless for someone asking what a drain cleaning costs. When it does commit, it invents. On `e6`, with water coming through a ceiling, it tells the customer to call `555-123-4567` — a number no tool returned.
+V6 avoids inventing by not committing: its prompt forbids finalizing prices and tells it to ask for the address first. Five of six data questions come back as "could you tell me more". That is safe, and it leaves the customer without the one thing they asked for.
 
-So the three numbers worth quoting are routing (1 case apart per 6), answer coverage (5 of 6 against 1 of 6), and truth under bad data (3 of 6 drafts confident and wrong, all invisible to action accuracy).
+So the honest comparison has two rows, not one. Routing: a tie at 18 of 18. Answering: 5 of 6 against 1 of 6. The agent's advantage is that it fills in real prices and slots — and that is exactly where its new failure mode lives, since three of six degraded-data drafts were confident and wrong.
 
 ## Live demo
 
@@ -122,16 +126,16 @@ To publish it as a URL, set Settings -> Pages -> Source to "GitHub Actions"; `.g
 
 Run on `openai/gpt-oss-20b` over a stratified 18-case slice (6 emergency / 6 normal / 6 spam) using `eval/strat18.jsonl`, because the free tier caps each model at 100 requests/day. Both systems used the same model.
 
-| Metric | Baseline (single-shot) | Agent (tool loop) |
+| Metric | Baseline (n8n V6 port) | Agent (tool loop) |
 |---|---|---|
-| success_rate | 0.833 | 1.000 |
-| action_accuracy | 0.833 | 1.000 |
+| success_rate | 1.000 | 1.000 |
+| action_accuracy | 1.000 | 1.000 |
 | hallucination_rate | 0.000 | 0.000 |
-| avg_cost_usd | 0.00011 | 0.00010 |
+| avg_cost_usd | 0.00017 | 0.00010 |
 | avg_steps | 1.00 | 1.33 |
 | avg_tool_calls | 0.00 | 1.33 |
 
-The baseline drafted a reply for a burst pipe (e4) and for two spam messages (s5, s6): the classic single-shot failure of collapsing classify and act into one pass. The agent escalated the pipe and dropped the spam.
+Both route all 18 correctly. On clean inputs the agent does not win on accuracy, and saying otherwise was a mistake in an earlier revision of this README — see the correction below.
 
 Reproduce:
 
@@ -139,7 +143,7 @@ Reproduce:
 EVAL_DATA=eval/strat18.jsonl MIN_INTERVAL_S=9 MODEL=openai/gpt-oss-20b python -m eval.run_eval
 ```
 
-Caveats: latency in `report/results.md` is wall time under free-tier pacing (~9s per request); actual model round-trip is sub-second. The full 40-case benchmark (`eval/dataset.jsonl`) is configured and needs a higher daily quota.
+Caveats: latency is wall time under free-tier pacing; actual model round-trip is sub-second. The full 40-case benchmark (`eval/dataset.jsonl`) is configured and needs a higher daily quota. V6 shipped on `openai/gpt-oss-120b`; the port runs on `gpt-oss-20b` because that is what the free tier allows, so this compares prompts and architectures on equal footing, not the exact production model.
 
 ## Quickstart
 

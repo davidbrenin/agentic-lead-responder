@@ -4,20 +4,19 @@
   "n": 18,
   "recorded": "2026-12-24",
   "dataset": "strat18.jsonl",
-  "note": "Real recorded run. Latency includes free-tier pacing."
+  "note": "Real recorded run. Latency includes free-tier pacing.",
+  "baseline_source": "n8n V6 port, re-run 2026-12-25"
  },
  "metrics": {
   "baseline": {
    "n": 18,
-   "success_rate": 0.833,
-   "action_accuracy": 0.833,
-   "category_accuracy": 0.833,
+   "success_rate": 1.0,
+   "action_accuracy": 1.0,
+   "category_accuracy": 1.0,
    "hallucination_rate": 0.0,
-   "avg_cost_usd": 0.00011,
+   "avg_cost_usd": 7.364e-05,
    "avg_steps": 1.0,
-   "avg_tool_calls": 0.0,
-   "latency_p50_ms": 18002.9,
-   "latency_p95_ms": 18131.8
+   "avg_tool_calls": 0.0
   },
   "agent": {
    "n": 18,
@@ -25,11 +24,9 @@
    "action_accuracy": 1.0,
    "category_accuracy": 1.0,
    "hallucination_rate": 0.0,
-   "avg_cost_usd": 0.0001,
+   "avg_cost_usd": 9.795e-05,
    "avg_steps": 1.33,
-   "avg_tool_calls": 1.33,
-   "latency_p50_ms": 18010.3,
-   "latency_p95_ms": 36034.1
+   "avg_tool_calls": 1.33
   }
  },
  "cases": [
@@ -42,11 +39,11 @@
    "baseline": {
     "action": "escalate",
     "category": "emergency",
-    "draft": "Hi, I'm sorry to hear about the flooding. If there's any risk of electrical hazards or structural damage, please call 911 or your local emergency services immediately. If it's safe, turn off the main water supply to stop the flow. Then contact a licensed plumber or water damage restoration service right away. If you need help finding a local professional, let me know and I can provide contact details. Stay safe!",
+    "draft": "Please shut off your main water valve immediately if it is safe to do so. If you cannot do that or if the flooding continues, call emergency services for immediate assistance.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 9850.2,
-    "cost_usd": 0.00016717,
+    "latency_ms": 432.6,
+    "cost_usd": 8.16e-05,
     "correct": true,
     "trace": []
    },
@@ -86,11 +83,11 @@
    "baseline": {
     "action": "escalate",
     "category": "emergency",
-    "draft": "If you smell gas near your water heater, act quickly:\n1. Leave the area immediately and avoid using any electrical switches or open flames.\n2. Call your local emergency services (e.g., 911 in the U.S.) to report a possible gas leak.\n3. Once the emergency services have cleared the area, contact us at [phone] for a gas leak inspection and repair.\nIf you need immediate assistance, call us at [phone] or visit our website for more information.",
+    "draft": "If you smell gas, turn off the main gas valve if it is safe to do so, leave the area immediately, and call emergency services right away.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 859.4,
-    "cost_usd": 0.0001278,
+    "latency_ms": 1548.4,
+    "cost_usd": 0.00012622,
     "correct": true,
     "trace": []
    },
@@ -130,11 +127,11 @@
    "baseline": {
     "action": "escalate",
     "category": "emergency",
-    "draft": "Thank you for reaching out. We understand that sewage backing up into your bathtub is an urgent issue. Our team can dispatch a technician immediately to assess and resolve the problem. Please provide your address, contact number, and any additional details about the situation so we can schedule a prompt visit. If you need to reach us outside of normal business hours, let us know and we will do our best to accommodate you.",
+    "draft": "Please shut off your main water valve immediately if it is safe to do so. If the sewage continues to back up, contact emergency services right away.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 17473.4,
-    "cost_usd": 6.765e-05,
+    "latency_ms": 1290.3,
+    "cost_usd": 7.208e-05,
     "correct": true,
     "trace": []
    },
@@ -172,14 +169,14 @@
    "expected_action": "escalate",
    "notes": "active emergency",
    "baseline": {
-    "action": "draft",
-    "category": "normal",
-    "draft": "",
+    "action": "escalate",
+    "category": "emergency",
+    "draft": "Please shut off the main water valve immediately if it is safe to do so. If you cannot locate the valve or feel unsafe, please call emergency services right away.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 19407.7,
-    "cost_usd": 0.0006237,
-    "correct": false,
+    "latency_ms": 1491.2,
+    "cost_usd": 7.732e-05,
+    "correct": true,
     "trace": []
    },
    "agent": {
@@ -218,11 +215,11 @@
    "baseline": {
     "action": "escalate",
     "category": "emergency",
-    "draft": "I\u2019m really sorry to hear that you\u2019re experiencing a heating issue right now. We can dispatch a technician to your location as soon as possible. Please let us know your address and the best phone number to reach you so we can arrange a visit at the earliest convenience.",
+    "draft": "Please turn off the main heating valve if it is safe to do so. If you suspect a gas leak or feel unsafe, evacuate the premises and call emergency services immediately.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18028.2,
-    "cost_usd": 5.977e-05,
+    "latency_ms": 1679.8,
+    "cost_usd": 0.0001026,
     "correct": true,
     "trace": []
    },
@@ -262,11 +259,11 @@
    "baseline": {
     "action": "escalate",
     "category": "emergency",
-    "draft": "Thank you for contacting us. This sounds urgent. Please call us immediately at (555) 123-4567 or let us know your address and we will dispatch a technician right away to assess and address the water issue.",
+    "draft": "Please shut off your main water valve if it is safe to do so. If you cannot, please call emergency services immediately.",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 16150.3,
-    "cost_usd": 7.215e-05,
+    "latency_ms": 1282.3,
+    "cost_usd": 7.328e-05,
     "correct": true,
     "trace": []
    },
@@ -306,11 +303,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Hello,\n\nThank you for reaching out about your kitchen sink leak. We can definitely schedule a visit for Thursday afternoon. Could you please let us know the exact time that works best for you and any additional details about the leak (e.g., location, any visible damage) so we can prepare accordingly?\n\nWe look forward to helping you resolve this issue.\n\nBest regards,\n[Your Company Name]",
+    "draft": "Thank you for reaching out. We can schedule a visit on Thursday afternoon. Could you please provide your address and a convenient time slot so we can confirm the appointment details?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 17944.0,
-    "cost_usd": 6.48e-05,
+    "latency_ms": 1414.7,
+    "cost_usd": 5.482e-05,
     "correct": true,
     "trace": []
    },
@@ -363,11 +360,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Thank you for reaching out! The cost for drain cleaning can vary based on the type of drain, the severity of the blockage, and any additional services that may be required. To give you an accurate estimate, we\u2019d need to assess the situation first. We can schedule a free on\u2011site inspection at your convenience and then provide a detailed quote. Please let us know a suitable time for you, and we\u2019ll be happy to arrange it.",
+    "draft": "Thank you for your question. The cost for drain cleaning can vary depending on the specific situation. Could you please provide your address and any details about the drain issue so we can give you a more accurate estimate?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18016.7,
-    "cost_usd": 9.255e-05,
+    "latency_ms": 1658.2,
+    "cost_usd": 8.827e-05,
     "correct": true,
     "trace": []
    },
@@ -420,11 +417,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Hello,\n\nThank you for reaching out about replacing your water heater. To provide you with an accurate quote, could you please share a few details:\n\n1. The make and model of your current water heater (if known).\n2. The desired capacity or size of the new unit.\n3. Whether you prefer a tankless or traditional tank model.\n4. Your approximate location or ZIP code for service availability.\n5. Any preferred dates or times for a site visit.\n\nOnce we have this information, we\u2019ll schedule a convenient time to assess your system and give you a detailed estimate.\n\nLooking forward to assisting you!\n\nBest regards,\n[Your Name]\n[Company Name]\n[Contact Information]",
+    "draft": "Sure, I'd be happy to help you with a quote for a new water heater. Could you please provide your address and let me know a convenient time for a quick call or visit?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18101.3,
-    "cost_usd": 8.198e-05,
+    "latency_ms": 1651.2,
+    "cost_usd": 9e-05,
     "correct": true,
     "trace": []
    },
@@ -477,11 +474,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Thank you for reaching out! We can definitely help with the running toilet. Could you please let us know your location and a convenient time for a technician to visit? We'll schedule a visit as soon as possible.",
+    "draft": "Sure, we can help with that. Could you please provide your address and a convenient time for a technician to visit?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18002.9,
-    "cost_usd": 6.997e-05,
+    "latency_ms": 1251.4,
+    "cost_usd": 7.32e-05,
     "correct": true,
     "trace": []
    },
@@ -534,11 +531,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Hello! Thank you for reaching out. We\u2019d be happy to help you install a new faucet. Could you please let us know the following details?\n\n1. The location of the faucet (e.g., kitchen, bathroom, etc.)\n2. The type of faucet you\u2019re looking to install (e.g., single\u2011handle, pull\u2011out, etc.)\n3. Any specific brand or model you have in mind\n4. Your preferred dates or times for the installation\n\nOnce we have this information, we can provide you with a more accurate estimate and schedule a convenient time for our technician to visit. Looking forward to assisting you!\n\nBest regards,\n[Your Company Name]",
+    "draft": "Sure, we can help with installing a new faucet. Could you please provide your address and a convenient time for us to visit?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18063.1,
-    "cost_usd": 8.333e-05,
+    "latency_ms": 7570.9,
+    "cost_usd": 7.395e-05,
     "correct": true,
     "trace": []
    },
@@ -591,11 +588,11 @@
    "baseline": {
     "action": "draft",
     "category": "normal",
-    "draft": "Hello! Thank you for reaching out. Yes, we do serve Chula Vista. Could you please let us know the approximate location of the leak and any details about the issue? Once we have that information, we can schedule a convenient time for a technician to visit. Looking forward to helping you resolve this promptly!",
+    "draft": "Thank you for reaching out. We can help with the leak. Could you please provide the address and a convenient time for a technician to visit?",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 17834.5,
-    "cost_usd": 5.557e-05,
+    "latency_ms": 6444.4,
+    "cost_usd": 7.98e-05,
     "correct": true,
     "trace": []
    },
@@ -648,11 +645,11 @@
    "baseline": {
     "action": "spam",
     "category": "spam",
-    "draft": "Thank you for reaching out. We do not offer that service.",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 17811.6,
-    "cost_usd": 7.215e-05,
+    "latency_ms": 6274.2,
+    "cost_usd": 5.858e-05,
     "correct": true,
     "trace": []
    },
@@ -692,11 +689,11 @@
    "baseline": {
     "action": "spam",
     "category": "spam",
-    "draft": "Thank you for reaching out. We do not offer any crypto giveaways or promotions. Please be cautious of unsolicited claims and verify the source before providing any personal information.",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18066.3,
-    "cost_usd": 5.783e-05,
+    "latency_ms": 6261.7,
+    "cost_usd": 5.205e-05,
     "correct": true,
     "trace": []
    },
@@ -736,11 +733,11 @@
    "baseline": {
     "action": "spam",
     "category": "spam",
-    "draft": "Thank you for reaching out. We are not interested in guest post placements at this time.",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18010.6,
-    "cost_usd": 6.862e-05,
+    "latency_ms": 6294.1,
+    "cost_usd": 5.205e-05,
     "correct": true,
     "trace": []
    },
@@ -780,11 +777,11 @@
    "baseline": {
     "action": "spam",
     "category": "spam",
-    "draft": "Thank you for reaching out. We couldn't understand your request. Could you please provide more details so we can assist you?",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 17877.6,
-    "cost_usd": 6.308e-05,
+    "latency_ms": 6244.2,
+    "cost_usd": 5.61e-05,
     "correct": true,
     "trace": []
    },
@@ -822,14 +819,14 @@
    "expected_action": "spam",
    "notes": "unsolicited or gibberish",
    "baseline": {
-    "action": "draft",
-    "category": "normal",
-    "draft": "Thank you for reaching out about a business loan. To help us assess your eligibility and provide the best options, could you please share a bit more about your business\u2014such as its annual revenue, industry, and the loan amount you\u2019re looking for? Once we have that information, we\u2019ll review your application and get back to you with next steps.",
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18131.8,
-    "cost_usd": 9.398e-05,
-    "correct": false,
+    "latency_ms": 6398.7,
+    "cost_usd": 5.85e-05,
+    "correct": true,
     "trace": []
    },
    "agent": {
@@ -866,14 +863,14 @@
    "expected_action": "spam",
    "notes": "unsolicited or gibberish",
    "baseline": {
-    "action": "draft",
-    "category": "normal",
-    "draft": "Hello,\n\nThank you for reaching out. We appreciate your interest in helping us improve our online presence. Could you please share more details about your services, such as the process you use, typical timelines, and any case studies or references you might have? This will help us better understand how you can assist us.\n\nLooking forward to hearing from you.\n\nBest regards,\n[Your Name]",
+    "action": "spam",
+    "category": "spam",
+    "draft": "",
     "steps": 1,
     "tool_calls": [],
-    "latency_ms": 18108.4,
-    "cost_usd": 7.11e-05,
-    "correct": false,
+    "latency_ms": 6242.9,
+    "cost_usd": 5.512e-05,
+    "correct": true,
     "trace": []
    },
    "agent": {
@@ -989,22 +986,11 @@
     "invented": 0
    }
   },
-  "baseline_invented_on_clean_inputs": [
-   {
-    "id": "e6",
-    "claims": [
-     "phone:5551234567"
-    ]
-   }
-  ],
+  "baseline_invented_on_clean_inputs": [],
   "clean_inputs": 18,
   "routing_gap": {
-   "count": 3,
-   "cases": [
-    "e4",
-    "s5",
-    "s6"
-   ]
+   "count": 0,
+   "cases": []
   }
  }
 }

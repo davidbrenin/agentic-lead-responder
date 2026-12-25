@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Category = Literal["emergency", "normal", "spam"]
-Action = Literal["escalate", "draft", "spam"]
+Action = Literal["escalate", "draft", "spam", "review"]
 
 
 class EvalCase(BaseModel):

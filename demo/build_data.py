@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from eval.grounding import check as grounding_check  # noqa: E402
 from eval.grounding import extract  # noqa: E402
+from eval.metrics import hallucinated  # noqa: E402
+from lead_agent.tools import all_prices  # noqa: E402
 
 PRICE_INPUT_PER_M = 0.075
 PRICE_OUTPUT_PER_M = 0.30
@@ -68,6 +70,44 @@ def say(token: str) -> str:
     if kind == "day":
         return rest.capitalize()
     return token
+
+
+def recompute_metrics(cases: list) -> dict:
+    """Recompute the headline block from the case rows, so a re-run of one system is enough."""
+    prices = all_prices()
+    out = {}
+    for system in ("baseline", "agent"):
+        rows = [c[system] for c in cases if system in c]
+        pairs = [(c[system], c) for c in cases if system in c]
+        n = len(rows)
+        out[system] = {
+            "n": n,
+            "success_rate": round(sum(r["correct"] for r in rows) / n, 3),
+            "action_accuracy": round(sum(r["action"] == c["expected_action"] for r, c in pairs) / n, 3),
+            "category_accuracy": round(sum(r["category"] == c["expected_category"] for r, c in pairs) / n, 3),
+            "hallucination_rate": round(sum(bool(hallucinated(r["draft"] or "", prices)) for r in rows) / n, 3),
+            "avg_cost_usd": round(sum(r["cost_usd"] for r in rows) / n, 8),
+            "avg_steps": round(sum(r["steps"] for r in rows) / n, 2),
+            "avg_tool_calls": round(sum(len(r["tool_calls"]) for r in rows) / n, 2),
+        }
+    return out
+
+
+def merge_baseline(payload: dict, report_path: Path, dataset_path: Path) -> dict:
+    fresh = {r["id"]: r for r in json.loads(report_path.read_text())["results"]["baseline"]}
+    meta = load_cases(dataset_path)
+    replaced = 0
+    for case in payload["cases"]:
+        result = fresh.get(case["id"])
+        if result:
+            expected = meta.get(case["id"], {}).get("expected_action", result["action"])
+            case["baseline"] = pack_result(result, expected)
+            replaced += 1
+    payload["metrics"] = recompute_metrics(payload["cases"])
+    payload["coverage"] = coverage(payload["cases"])
+    payload["meta"]["baseline_source"] = f"n8n V6 port, re-run {date.today().isoformat()}"
+    print(f"replaced {replaced} baseline rows")
+    return payload
 
 
 def order(tokens) -> list:
@@ -166,7 +206,15 @@ def main() -> None:
     parser.add_argument("--faults-report", default=None)
     parser.add_argument("--faults-dataset", default=str(ROOT / "eval" / "bench40.jsonl"))
     parser.add_argument("--faults-only", action="store_true", help="attach faults to the existing bundle")
+    parser.add_argument("--merge-baseline", default=None, help="replace baseline rows from a fresh run")
     args = parser.parse_args()
+
+    if args.merge_baseline:
+        out = Path(args.out)
+        payload = merge_baseline(json.loads(out.read_text()), Path(args.merge_baseline), Path(args.dataset))
+        out.write_text(json.dumps(payload, indent=1))
+        print(f"wrote {out}")
+        return
 
     if args.faults_only:
         out = Path(args.out)

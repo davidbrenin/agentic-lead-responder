@@ -453,8 +453,8 @@ function renderCoverage(coverage) {
   $("#coverage-cards").innerHTML = [
     metricCard("Agent answered", `${systems.agent.answered} of ${n}`, "quoted a price or slot from a tool"),
     metricCard("Baseline answered", `${systems.baseline.answered} of ${n}`, "the rest asked the customer a question"),
-    metricCard("The whole 100% vs 83.3%", `${gap.count} cases`, gap.cases.join(", ")),
-    metricCard("Baseline invented", `${invented.length} of ${coverage.clean_inputs}`, fake ? `${fake.id}: a phone number no tool returned` : "no invented details"),
+    metricCard("Routing gap", `${gap.count} cases`, gap.count ? gap.cases.join(", ") : "both systems, all 18"),
+    metricCard("Baseline invented", `${invented.length} of ${coverage.clean_inputs}`, fake ? `${fake.id}: a value no tool returned` : "V6 avoids invention by not committing"),
   ].join("");
 }
 

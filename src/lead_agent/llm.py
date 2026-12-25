@@ -108,11 +108,13 @@ def safe_invoke(llm, messages, attempts=10):
     raise last
 
 
-def get_llm(tools=None, mock: bool = False):
+def get_llm(tools=None, mock: bool = False, temperature: float = 0, json_mode: bool = False):
     if mock or not has_api_key():
         model = MockChatModel()
         return model.bind_tools(tools) if tools else model
     from langchain_groq import ChatGroq
 
-    model = ChatGroq(model=MODEL, temperature=0, api_key=os.getenv("GROQ_API_KEY"))
+    model = ChatGroq(model=MODEL, temperature=temperature, api_key=os.getenv("GROQ_API_KEY"))
+    if json_mode:
+        model = model.bind(response_format={"type": "json_object"})
     return model.bind_tools(tools) if tools else model
