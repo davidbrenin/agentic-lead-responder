@@ -90,6 +90,20 @@
     </p>
     <div class="metrics" id="coverage-cards"></div>
   </section>
+  <section class="panel" id="gate-panel" hidden>
+    <div class="panel-head">
+      <h2>The gate</h2>
+      <span class="muted small" id="gate-note"></span>
+    </div>
+    <p class="muted small">
+      Rule enforcement lives in code, not in the prompt. Every draft passes a gate on
+      <code>create_draft_reply</code>: if it states a price, time, phone, or email that no tool
+      returned, the draft is refused, the model is told why, and the loop continues. Same idea as
+      V6's Code node, checking facts instead of JSON shape.
+    </p>
+    <div class="metrics" id="gate-cards"></div>
+    <div id="gate-list"></div>
+  </section>
   <section class="panel">
     <div class="panel-head"><h2>Case by case</h2></div>
     <div class="table-wrap">

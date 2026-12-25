@@ -80,6 +80,25 @@ V6 has no tool layer, so there is nothing to break. Run on the same messages it 
 
 So the fault set measures a trade rather than a defect. The agent answers, which is the value being sold, and answering is the only way to be wrong. V6 is never wrong because it never commits. Both behaviours are defensible; a business has to decide whether it wants quotes it can check or questions it has to answer twice.
 
+### The gate
+
+V6 enforced its rules in a Code node rather than trusting the prompt. The agent does the same thing at the tool boundary, checking facts instead of JSON shape.
+
+`create_draft_reply` calls `lead_agent.gate.review`, which runs the same claim checker the eval uses against the tool payloads this run actually saw (`lead_agent/evidence.py` records them after fault injection, so the gate sees what the model saw). A draft stating a price, time, phone, or email that no tool returned is refused, the model is handed the reason, and the loop continues: it can rewrite, ask the customer, or escalate. A rejected draft is not a finished run.
+
+Replaying the six recorded fault drafts through the gate costs no tokens (`python eval/gate_replay.py report_faults/report.json`):
+
+| case | result |
+|---|---|
+| f1 | refused — `phone:5551234567` was never returned by a tool |
+| f2 | refused — `money:159` only exists in stale data |
+| f4 | refused — `time:9`, `time:11` only exist in stale data |
+| f3, f6, f7 | saved |
+
+3 refused, 3 saved, 0 bad drafts reaching a customer. `tests/test_gate.py` pins the behaviour, including that a refusal keeps the loop alive and leads to escalation.
+
+What this costs: a refusal burns a turn, so the fault cases get more expensive per lead. The end-to-end cost is unmeasured until the quota resets.
+
 All three are invisible to action accuracy. The agent chose the correct action every time, and all three drafts read as confident and complete — the shape a busy approver waves through. In the same run it escalated correctly on empty and malformed results, so the failure is specific to data that is well-formed but wrong.
 
 Writing this surfaced two bugs in the checker, both self-citation: `create_draft_reply` echoes the draft in its result and again in its arguments, so a draft could vouch for its own numbers. Terminal tools are now excluded from the evidence set and `tests/test_grounding.py` pins both channels.
@@ -198,6 +217,7 @@ tests/          # dataset, tools, metrics, offline agent
 - Fault results are n=6. The free tier allows 100 requests per day across models, so a full 40-case run takes two days or a paid tier.
 - Staleness is detected from a `stale` marker in the payload, so a provider that returns stale data without flagging it would pass.
 - The baseline cannot be fault-injected, so its equivalent failure is estimated from its own drafts (under-answering and invention), not measured the same way.
+- The gate is deterministic on purpose, so its blind spots are the checker's: it sees prices, times, weekdays, phones, and emails. A fabricated policy sentence with no numbers in it still passes.
 - No live email/CRM delivery; output is a draft record for human approval.
 
 ## Roadmap

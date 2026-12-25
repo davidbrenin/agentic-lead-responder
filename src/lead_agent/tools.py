@@ -3,6 +3,8 @@ from pathlib import Path
 
 from langchain_core.tools import tool
 
+from .gate import review
+
 KB_DIR = Path(__file__).parent / "kb"
 _business = json.loads((KB_DIR / "business.json").read_text())
 _customers = json.loads((KB_DIR / "customers.json").read_text())
@@ -54,6 +56,17 @@ def lookup_customer(email: str) -> dict:
 @tool
 def create_draft_reply(draft: str) -> dict:
     """Finish by saving a reply draft for human approval. Use for normal, non-emergency leads."""
+    ok, problems = review(draft)
+    if not ok:
+        return {
+            "status": "rejected",
+            "problems": problems,
+            "instruction": (
+                "The draft was not saved. It contains facts no tool returned. "
+                "Either rewrite it using only tool results, or ask the customer for the missing "
+                "detail, or call escalate_to_human if the request cannot be answered safely."
+            ),
+        }
     return {"status": "drafted", "draft": draft}
 
 

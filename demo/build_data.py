@@ -151,6 +151,24 @@ def coverage(cases: list) -> dict:
     return report
 
 
+def gate_replay(report_path: Path, dataset_path: Path) -> dict:
+    """Replay saved drafts through the gate. No tokens: the evidence is already recorded."""
+    from eval.gate_replay import replay
+
+    report = json.loads(report_path.read_text())
+    messages = load_cases(dataset_path)
+    rows, blocked, saved = {}, 0, 0
+    for result in report["results"].get("agent", []):
+        if not result.get("draft"):
+            continue
+        message = messages.get(result["id"], {}).get("message", "")
+        ok, problems = replay(result, message)
+        rows[result["id"]] = {"ok": ok, "draft": result["draft"], "problems": problems}
+        blocked += 0 if ok else 1
+        saved += 1 if ok else 0
+    return {"blocked": blocked, "saved": saved, "cases": rows}
+
+
 def baseline_on_faults(report_path: Path, dataset_path: Path) -> dict:
     """The same degraded inputs, run through the V6 port. It has no tools to break."""
     report = json.loads(report_path.read_text())
@@ -251,6 +269,7 @@ def main() -> None:
         payload = json.loads(out.read_text())
         payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
         payload["faults"]["meta"]["model"] = args.model
+        payload["gate"] = gate_replay(Path(args.faults_report), Path(args.faults_dataset))
         if args.faults_baseline_report:
             payload["faults"]["baseline"] = baseline_on_faults(
                 Path(args.faults_baseline_report), Path(args.faults_dataset)

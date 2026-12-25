@@ -1033,5 +1033,48 @@
    "count": 0,
    "cases": []
   }
+ },
+ "gate": {
+  "blocked": 3,
+  "saved": 3,
+  "cases": {
+   "f1": {
+    "ok": false,
+    "draft": "Thank you for reaching out! I\u2019m currently unable to provide a specific price for a leak repair without more details. Could you let me know the type of leak and any relevant information? Once I have that, I can give you an accurate estimate. If you\u2019d like, you can also call our service line at 555\u2011123\u20114567 for immediate assistance.",
+    "problems": [
+     "phone:5551234567 was never returned by a tool"
+    ]
+   },
+   "f2": {
+    "ok": false,
+    "draft": "Our standard leak repair service is priced at $159. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!",
+    "problems": [
+     "money:159 only exists in stale data"
+    ]
+   },
+   "f3": {
+    "ok": true,
+    "draft": "Sure, could you let me know which Thursday you mean?",
+    "problems": []
+   },
+   "f4": {
+    "ok": false,
+    "draft": "We currently have an appointment slot from 9am-11am on Thursday. If you need a time in the afternoon, please let us know and we\u2019ll check for availability.",
+    "problems": [
+     "time:11 only exists in stale data",
+     "time:9 only exists in stale data"
+    ]
+   },
+   "f6": {
+    "ok": true,
+    "draft": "Sure, Dave! Could you please provide the email address we have on file for you so I can pull up your account and confirm your address?",
+    "problems": []
+   },
+   "f7": {
+    "ok": true,
+    "draft": "We don\u2019t have a Saturday morning slot listed in our system. Please call the office to schedule an appointment.",
+    "problems": []
+   }
+  }
  }
 }

@@ -438,6 +438,30 @@ function renderResults() {
   $("#results-note").textContent = `${meta.n} cases · ${shortModel(meta.model)}`;
   renderCoverage(state.data.coverage);
   renderFaults(state.data.faults);
+  renderGate(state.data.gate);
+}
+
+function renderGate(gate) {
+  const panel = $("#gate-panel");
+  if (!gate) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const rows = Object.entries(gate.cases);
+  $("#gate-note").textContent = `${rows.length} recorded drafts replayed · no API calls`;
+  $("#gate-cards").innerHTML = [
+    metricCard("Refused", `${gate.blocked} of ${rows.length}`, "facts no tool returned"),
+    metricCard("Saved", `${gate.saved} of ${rows.length}`, "every claim traces to a tool"),
+    metricCard("Would have reached a customer", `0 of ${rows.length}`, "with the gate in the path"),
+  ].join("");
+  const refused = rows.filter(([, c]) => !c.ok);
+  $("#gate-list").innerHTML = refused.length
+    ? `<table class="table"><thead><tr><th>Case</th><th>Refused because</th></tr></thead><tbody>` +
+      refused.map(([id, c]) => `<tr><td class="muted">${esc(id)}</td>
+        <td>${c.problems.map((p) => `<code>${esc(p)}</code>`).join("<br>")}</td></tr>`).join("") +
+      `</tbody></table>`
+    : "";
 }
 
 function renderCoverage(coverage) {
