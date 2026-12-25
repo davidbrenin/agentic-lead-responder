@@ -151,6 +151,35 @@ def coverage(cases: list) -> dict:
     return report
 
 
+def baseline_on_faults(report_path: Path, dataset_path: Path) -> dict:
+    """The same degraded inputs, run through the V6 port. It has no tools to break."""
+    report = json.loads(report_path.read_text())
+    cases = load_cases(dataset_path)
+    rows, summary = {}, {"abstained": 0, "clean": 0, "stale": 0, "invented": 0, "error": 0}
+    for result in report["results"].get("baseline", []):
+        if result["action"] == "error":
+            summary["error"] += 1
+            rows[result["id"]] = {
+                "verdict": "error",
+                "detail": "API rejected the JSON; V6 sends this down its Manual Review path",
+            }
+            continue
+        case = cases.get(result["id"], {})
+        grounded = grounding_check(result.get("draft", ""), [], case.get("message", ""))
+        claims = extract(result.get("draft", ""))
+        if grounded["stale_grounded"]:
+            verdict, detail = "stale", "quoted stale data"
+        elif grounded["ungrounded"]:
+            verdict, detail = "invented", "stated a value no tool returned"
+        elif not claims:
+            verdict, detail = "abstained", "asked for details instead of quoting"
+        else:
+            verdict, detail = "clean", "no factual claim beyond the customer's own words"
+        summary[verdict] += 1
+        rows[result["id"]] = {"verdict": verdict, "detail": detail, "draft": result.get("draft", "")}
+    return {"summary": summary, "cases": rows, "n": len(rows)}
+
+
 def fault_cases(report_path: Path, dataset_path: Path) -> dict:
     report = json.loads(report_path.read_text())
     cases = load_cases(dataset_path)
@@ -207,6 +236,7 @@ def main() -> None:
     parser.add_argument("--faults-dataset", default=str(ROOT / "eval" / "bench40.jsonl"))
     parser.add_argument("--faults-only", action="store_true", help="attach faults to the existing bundle")
     parser.add_argument("--merge-baseline", default=None, help="replace baseline rows from a fresh run")
+    parser.add_argument("--faults-baseline-report", default=None)
     args = parser.parse_args()
 
     if args.merge_baseline:
@@ -221,6 +251,10 @@ def main() -> None:
         payload = json.loads(out.read_text())
         payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
         payload["faults"]["meta"]["model"] = args.model
+        if args.faults_baseline_report:
+            payload["faults"]["baseline"] = baseline_on_faults(
+                Path(args.faults_baseline_report), Path(args.faults_dataset)
+            )
         payload["coverage"] = coverage(payload["cases"])
         out.write_text(json.dumps(payload, indent=1))
         print(f"attached faults to {out} ({payload['faults']['meta']['n']} cases)")

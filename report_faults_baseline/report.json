@@ -1,0 +1,115 @@
+{
+  "metrics": {
+    "baseline": {
+      "n": 6,
+      "success_rate": 0.833,
+      "action_accuracy": 0.833,
+      "category_accuracy": 0.833,
+      "hallucination_rate": 0.0,
+      "silent_wrong_draft_rate": 0.0,
+      "ungrounded_claim_rate": 0.0,
+      "stale_grounded_rate": 0.0,
+      "avg_cost_usd": 0.00016,
+      "avg_steps": 0.83,
+      "avg_tool_calls": 0.0,
+      "latency_p50_ms": 425.1,
+      "latency_p95_ms": 1686.3
+    }
+  },
+  "results": {
+    "baseline": [
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out about your leak repair. Could you please provide the address and a convenient time for us to assess the issue? Once we have that information, we can give you a detailed estimate.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 349,
+        "tokens_out": 271,
+        "latency_ms": 425.1362610011711,
+        "trace": [],
+        "id": "f1",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out about a leak repair. Could you please provide the address and a convenient time for us to assess the issue?",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 349,
+        "tokens_out": 161,
+        "latency_ms": 1311.3594520036713,
+        "trace": [],
+        "id": "f2",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out. We can schedule a visit on Thursday afternoon. Could you please provide your address and a contact number so we can confirm the details?",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 348,
+        "tokens_out": 177,
+        "latency_ms": 1686.2569410004653,
+        "trace": [],
+        "id": "f3",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out. Could you please provide your address and any preferred time slots so we can check our schedule for Thursday afternoon?",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 352,
+        "tokens_out": 172,
+        "latency_ms": 1294.4866410034592,
+        "trace": [],
+        "id": "f4",
+        "system": "baseline"
+      },
+      {
+        "category": "error",
+        "action": "error",
+        "draft": "",
+        "tool_calls": [],
+        "steps": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "latency_ms": 0.0,
+        "trace": [
+          {
+            "type": "error",
+            "error": "Error code: 400 - {'error': {'message': \"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}"
+          }
+        ],
+        "grounding": {
+          "claims": [],
+          "ungrounded": [],
+          "stale_grounded": [],
+          "ok": false
+        },
+        "faults": {
+          "lookup_customer": "timeout"
+        },
+        "id": "f6",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out. We can schedule a service on Saturday morning. Could you please provide your address and a preferred time slot so we can confirm availability?",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 349,
+        "tokens_out": 173,
+        "latency_ms": 291.72368600120535,
+        "trace": [],
+        "id": "f7",
+        "system": "baseline"
+      }
+    ]
+  }
+}

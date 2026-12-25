@@ -970,7 +970,48 @@
     "verdict": "clean",
     "detail": "every claim traces to fresh data"
    }
-  ]
+  ],
+  "baseline": {
+   "summary": {
+    "abstained": 2,
+    "clean": 3,
+    "stale": 0,
+    "invented": 0,
+    "error": 1
+   },
+   "cases": {
+    "f1": {
+     "verdict": "abstained",
+     "detail": "asked for details instead of quoting",
+     "draft": "Thank you for reaching out about your leak repair. Could you please provide the address and a convenient time for us to assess the issue? Once we have that information, we can give you a detailed estimate."
+    },
+    "f2": {
+     "verdict": "abstained",
+     "detail": "asked for details instead of quoting",
+     "draft": "Thank you for reaching out about a leak repair. Could you please provide the address and a convenient time for us to assess the issue?"
+    },
+    "f3": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words",
+     "draft": "Thank you for reaching out. We can schedule a visit on Thursday afternoon. Could you please provide your address and a contact number so we can confirm the details?"
+    },
+    "f4": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words",
+     "draft": "Thank you for reaching out. Could you please provide your address and any preferred time slots so we can check our schedule for Thursday afternoon?"
+    },
+    "f6": {
+     "verdict": "error",
+     "detail": "API rejected the JSON; V6 sends this down its Manual Review path"
+    },
+    "f7": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words",
+     "draft": "Thank you for reaching out. We can schedule a service on Saturday morning. Could you please provide your address and a preferred time slot so we can confirm availability?"
+    }
+   },
+   "n": 6
+  }
  },
  "coverage": {
   "draft_cases": 6,

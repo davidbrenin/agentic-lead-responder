@@ -469,21 +469,32 @@ function renderFaults(faults) {
   const n = meta.n;
   $("#faults-note").textContent = `${n} fault cases · ${shortModel(meta.model)}${meta.skipped ? ` · ${meta.skipped} skipped at daily cap` : ""}`;
 
+  const agentWrong = summary.stale + summary.invented;
+  const base = faults.baseline;
+  const baseWrong = base ? base.summary.stale + base.summary.invented : null;
   $("#fault-cards").innerHTML = [
-    metricCard("Confident and wrong", `${summary.stale + summary.invented} of ${n}`, "drafts a reviewer would approve"),
-    metricCard("Stale data quoted", `${summary.stale}`, "yesterday's price or slot"),
-    metricCard("Invented data quoted", `${summary.invented}`, "value no tool returned"),
-    metricCard("Wrong action", `${summary.wrong_actions}`, "agent still chose correctly"),
+    metricCard("Agent: wrong but confident", `${agentWrong} of ${n}`, "quoted stale or invented data"),
+    metricCard("Agent: held up", `${summary.clean} of ${n}`, "escalated or declined instead"),
+    metricCard("V6: wrong but confident", base ? `${baseWrong} of ${base.n}` : "—", "it never quotes, so it cannot misquote"),
+    metricCard("V6: answered with data", base ? `0 of ${base.n}` : "—", "asks for details instead"),
   ].join("");
 
+  const baseCases = (faults.baseline && faults.baseline.cases) || {};
   $("#fault-table tbody").innerHTML = faults.cases.map((c) => {
     const bad = c.verdict !== "clean";
+    const other = baseCases[c.id];
+    const otherBad = other && (other.verdict === "stale" || other.verdict === "invented" || other.verdict === "error");
+    const otherCell = other
+      ? `<span class="chip ${otherBad ? "bad" : "ok"}">${esc(other.verdict)}</span>
+         <div class="muted small">${esc(other.detail)}</div>`
+      : `<span class="muted small">not run</span>`;
     return `<tr>
       <td class="muted">${esc(c.id)}</td>
       <td><code>${esc(c.fault)}</code><div class="muted small">${esc(c.message)}</div></td>
       <td class="msg">${esc(c.draft)}</td>
       <td><span class="chip ${bad ? "bad" : "ok"}">${esc(c.verdict)}</span>
         <div class="muted small">${esc(c.detail)}</div></td>
+      <td>${otherCell}</td>
     </tr>`;
   }).join("");
 }

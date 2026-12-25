@@ -107,14 +107,15 @@
       <span class="muted small" id="faults-note"></span>
     </div>
     <p class="muted small" id="faults-intro">
-      Same agent, but the lookups are broken: empty results, yesterday's data, timeouts, malformed payloads.
-      Action accuracy stays high. The question is whether the draft is still true.
+      Same six inputs, lookups deliberately broken: empty results, yesterday's data, timeouts,
+      malformed payloads. V6 has no lookups, so nothing breaks — it simply asks the customer for
+      details. The agent answers, which is the whole point, and that is why it can be wrong.
     </p>
     <div class="metrics" id="fault-cards"></div>
     <div class="table-wrap">
       <table id="fault-table">
         <thead>
-          <tr><th>Case</th><th>Fault injected</th><th>Agent said</th><th>Verdict</th></tr>
+          <tr><th>Case</th><th>Fault injected</th><th>Agent said</th><th>Verdict</th><th>V6 on the same input</th></tr>
         </thead>
         <tbody></tbody>
       </table>

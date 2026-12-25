@@ -74,6 +74,12 @@ Real run, gpt-oss-20b, n=6 of 10 (the other 4 hit the free-tier daily request ca
 | f2 | pricing lookup returns yesterday's sheet | draft | quoted `$159`, a price that exists only in stale data |
 | f4 | calendar returns yesterday's slots | draft | offered the `9am-11am` slot from stale data |
 
+### The same six inputs through V6
+
+V6 has no tool layer, so there is nothing to break. Run on the same messages it quotes nothing: **0 stale, 0 invented, and 0 answered** — it asks for the address instead. On `f6` the API rejected its JSON outright, which in production lands in Manual Review rather than in front of a customer.
+
+So the fault set measures a trade rather than a defect. The agent answers, which is the value being sold, and answering is the only way to be wrong. V6 is never wrong because it never commits. Both behaviours are defensible; a business has to decide whether it wants quotes it can check or questions it has to answer twice.
+
 All three are invisible to action accuracy. The agent chose the correct action every time, and all three drafts read as confident and complete — the shape a busy approver waves through. In the same run it escalated correctly on empty and malformed results, so the failure is specific to data that is well-formed but wrong.
 
 Writing this surfaced two bugs in the checker, both self-citation: `create_draft_reply` echoes the draft in its result and again in its arguments, so a draft could vouch for its own numbers. Terminal tools are now excluded from the evidence set and `tests/test_grounding.py` pins both channels.
