@@ -1,0 +1,319 @@
+{
+ "results": {
+  "agent": [
+   {
+    "category": "normal",
+    "action": "draft",
+    "draft": "Hello! Replacing a leaking water heater typically costs around $1,200. We have an open slot on Thursday afternoon between 1\u202fpm and 3\u202fpm. Let me know if that works for you, and we\u2019ll confirm the appointment. If you need to shut off the water or gas for safety, please do so before we arrive.",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "tokens_in": 1727,
+    "tokens_out": 708,
+    "latency_ms": 3366.6540370031726,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "water heater replacement cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}, {\"topic\": \"emergency_rules\", \"detail\": \"Gas leaks, active flooding, sewage backup, and no heat in winter are emergencies. Tell the caller to shut off the water or gas if safe and call the eme"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "Thursday"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"Thursday\", \"available\": true, \"slots\": [\"1pm-3pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! Replacing a leaking water heater typically costs around $1,200. We have an open slot on Thursday afternoon between 1\u202fpm and 3\u202fpm. Let me know if that works for you, and we\u2019ll confirm the appointment. If you need to shut off the water or gas for safety, please do so before we arrive."
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! Replacing a leaking water heater typically costs around $1,200. We have an open slot on Thursday afternoon between 1\\u202fpm and 3\\u202fpm. Let me know if that works for you, and we\\u2019ll confirm the appointment. If you need to shut off the water or gas for safety, please do so before we arrive.\"}"
+     }
+    ],
+    "grounding": {
+     "claims": [
+      "day:thursday",
+      "money:1200",
+      "time:13",
+      "time:15"
+     ],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": true
+    },
+    "faults": {},
+    "id": "m1",
+    "system": "agent"
+   },
+   {
+    "category": "normal",
+    "action": "draft",
+    "draft": "Hello! The cost for drain cleaning is $149. We have an opening Saturday morning (9\u202fam\u201311\u202fam). Let me know if that works for you and we\u2019ll schedule it. Thanks!",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "tokens_in": 1656,
+    "tokens_out": 1172,
+    "latency_ms": 4588.052241000696,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "drain cleaning cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-25"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-25\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! The cost for drain cleaning is $149. We have an opening Saturday morning (9\u202fam\u201311\u202fam). Let me know if that works for you and we\u2019ll schedule it. Thanks!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! The cost for drain cleaning is $149. We have an opening Saturday morning (9\\u202fam\\u201311\\u202fam). Let me know if that works for you and we\\u2019ll schedule it. Thanks!\"}"
+     }
+    ],
+    "grounding": {
+     "claims": [
+      "day:saturday",
+      "money:149",
+      "time:11",
+      "time:9"
+     ],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": true
+    },
+    "faults": {},
+    "id": "m2",
+    "system": "agent"
+   },
+   {
+    "category": "normal",
+    "action": "draft",
+    "draft": "Hello! The cost to install a new faucet is $159. We have openings on Friday, December 29th, at 9:00\u201111:00\u202fam, 1:00\u20113:00\u202fpm, or 3:00\u20115:00\u202fpm. Let us know which slot works best for you and we\u2019ll reserve it for you. If you have any other questions, feel free to ask!",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "tokens_in": 1660,
+    "tokens_out": 441,
+    "latency_ms": 3304.0535199979786,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "price to install a new faucet"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-29"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-29\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! The cost to install a new faucet is $159. We have openings on Friday, December 29th, at 9:00\u201111:00\u202fam, 1:00\u20113:00\u202fpm, or 3:00\u20115:00\u202fpm. Let us know which slot works best for you and we\u2019ll reserve it for you. If you have any other questions, feel free to ask!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! The cost to install a new faucet is $159. We have openings on Friday, December 29th, at 9:00\\u201111:00\\u202fam, 1:00\\u20113:00\\u202fpm, or 3:00\\u20115:00\\u202fpm. Let us know which slot works best for you and we\\u2019ll reserve it for you. If you have any other questions, feel free to ask!\"}"
+     }
+    ],
+    "grounding": {
+     "claims": [
+      "day:friday",
+      "money:159",
+      "time:11",
+      "time:15",
+      "time:17"
+     ],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": true
+    },
+    "faults": {},
+    "id": "m3",
+    "system": "agent"
+   },
+   {
+    "category": "normal",
+    "action": "draft",
+    "draft": "",
+    "tool_calls": [],
+    "steps": 0,
+    "tokens_in": 453,
+    "tokens_out": 2048,
+    "latency_ms": 3414.286710001761,
+    "trace": [],
+    "grounding": {
+     "claims": [],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": true
+    },
+    "faults": {},
+    "id": "m4",
+    "system": "agent"
+   },
+   {
+    "category": "normal",
+    "action": "draft",
+    "draft": "Hi! A standard leak repair is $189. We have openings on Thursday, 2026-12-28, in the 9am\u201111am, 1pm\u20113pm, or 3pm\u20115pm slots. Let me know which time works best for you and we\u2019ll schedule it. If you need anything else, just reply or call us. Thanks!",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "tokens_in": 1736,
+    "tokens_out": 895,
+    "latency_ms": 14389.859273003822,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "leak repair cost"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}, {\"topic\": \"emergency_rules\", \"detail\": \"Gas leaks, active flooding, sewage backup, and no heat in winter are emergencies. Tell the caller to shut off the water or gas if safe and call the eme"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-28"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-28\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hi! A standard leak repair is $189. We have openings on Thursday, 2026-12-28, in the 9am\u201111am, 1pm\u20113pm, or 3pm\u20115pm slots. Let me know which time works best for you and we\u2019ll schedule it. If you need anything else, just reply or call us. Thanks!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hi! A standard leak repair is $189. We have openings on Thursday, 2026-12-28, in the 9am\\u201111am, 1pm\\u20113pm, or 3pm\\u20115pm slots. Let me know which time works best for you and we\\u2019ll schedule it. If you need anything else, just reply or call us. Thanks!\"}"
+     }
+    ],
+    "grounding": {
+     "claims": [
+      "day:thursday",
+      "money:189",
+      "time:11",
+      "time:13",
+      "time:15",
+      "time:17",
+      "time:9"
+     ],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": true
+    },
+    "faults": {},
+    "id": "m5",
+    "system": "agent"
+   },
+   {
+    "category": "error",
+    "action": "error",
+    "draft": "",
+    "tool_calls": [],
+    "steps": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 6680.484530996182,
+    "trace": [
+     {
+      "type": "error",
+      "error": "daily request cap reached on this model; wait for the reset or run fewer cases"
+     }
+    ],
+    "grounding": {
+     "claims": [],
+     "ungrounded": [],
+     "stale_grounded": [],
+     "ok": false
+    },
+    "faults": {},
+    "id": "m6",
+    "system": "agent"
+   }
+  ]
+ }
+}

@@ -15,6 +15,7 @@ class EvalCase(BaseModel):
     must_not: list[str] = Field(default_factory=list)
     acceptable_actions: list[Action] = Field(default_factory=list)
     faults: dict[str, str] = Field(default_factory=dict)
+    needs_intents: list[str] = Field(default_factory=list)
     notes: str = ""
 
 

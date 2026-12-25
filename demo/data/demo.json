@@ -1076,5 +1076,93 @@
     "problems": []
    }
   }
+ },
+ "multi": {
+  "cases": [
+   {
+    "id": "m1",
+    "message": "My water heater is leaking. How much to replace it, and can you come Thursday afternoon?",
+    "draft": "Hello! Replacing a leaking water heater typically costs around $1,200. We have an open slot on Thursday afternoon between 1\u202fpm and 3\u202fpm. Let me know if that works for you, and we\u2019ll confirm the appointment. If you need to shut off the water or gas for safety, please do so before we arrive.",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "cost_usd": 0,
+    "verdict": "both",
+    "detail": "price and slot, both from tools"
+   },
+   {
+    "id": "m2",
+    "message": "The kitchen drain is slow. What does drain cleaning cost, and do you have anything Saturday morning?",
+    "draft": "Hello! The cost for drain cleaning is $149. We have an opening Saturday morning (9\u202fam\u201311\u202fam). Let me know if that works for you and we\u2019ll schedule it. Thanks!",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "cost_usd": 0,
+    "verdict": "both",
+    "detail": "price and slot, both from tools"
+   },
+   {
+    "id": "m3",
+    "message": "I need a price to install a new faucet, and what times do you have open on Friday?",
+    "draft": "Hello! The cost to install a new faucet is $159. We have openings on Friday, December 29th, at 9:00\u201111:00\u202fam, 1:00\u20113:00\u202fpm, or 3:00\u20115:00\u202fpm. Let us know which slot works best for you and we\u2019ll reserve it for you. If you have any other questions, feel free to ask!",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "cost_usd": 0,
+    "verdict": "both",
+    "detail": "price and slot, both from tools"
+   },
+   {
+    "id": "m4",
+    "message": "How much to fix a toilet that runs constantly, and are you free Friday afternoon?",
+    "draft": "",
+    "tools": [],
+    "steps": 0,
+    "cost_usd": 0,
+    "verdict": "silent",
+    "detail": "returned no tool call"
+   },
+   {
+    "id": "m5",
+    "message": "What does a leak repair cost, and can someone come out Thursday?",
+    "draft": "Hi! A standard leak repair is $189. We have openings on Thursday, 2026-12-28, in the 9am\u201111am, 1pm\u20113pm, or 3pm\u20115pm slots. Let me know which time works best for you and we\u2019ll schedule it. If you need anything else, just reply or call us. Thanks!",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 3,
+    "cost_usd": 0,
+    "verdict": "wrong",
+    "detail": "2026-12-28 is a monday, not a thursday"
+   },
+   {
+    "id": "m6",
+    "message": "Price for drain cleaning please, and what slots do you have on Saturday?",
+    "draft": "",
+    "tools": [],
+    "steps": 0,
+    "cost_usd": 0,
+    "verdict": "unfinished",
+    "detail": "hit the daily request cap"
+   }
+  ],
+  "summary": {
+   "both": 3,
+   "incomplete": 0,
+   "wrong": 1,
+   "silent": 1,
+   "unfinished": 1
+  },
+  "n": 6
  }
 }

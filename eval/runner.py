@@ -47,7 +47,7 @@ def run_agent(message, graph=None, mock=False, faults=None):
     reset_faults(token)
     latency = (time.perf_counter() - start) * 1000
     s = summarize(state["messages"])
-    action = "draft"
+    action = "review"
     for name in s["tool_calls"]:
         if name in ACTION_BY_TOOL:
             action = ACTION_BY_TOOL[name]

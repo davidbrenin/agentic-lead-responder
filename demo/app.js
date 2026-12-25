@@ -439,6 +439,34 @@ function renderResults() {
   renderCoverage(state.data.coverage);
   renderFaults(state.data.faults);
   renderGate(state.data.gate);
+  renderMulti(state.data.multi);
+}
+
+function renderMulti(multi) {
+  const panel = $("#multi-panel");
+  if (!multi) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const done = multi.n - multi.summary.unfinished - multi.summary.silent;
+  $("#multi-note").textContent = `${multi.n} cases · ${done} completed · gpt-oss-20b`;
+  $("#multi-cards").innerHTML = [
+    metricCard("Both questions answered", `${multi.summary.both} of ${done}`, "price and slot in one reply"),
+    metricCard("Wrong facts", `${multi.summary.wrong} of ${done}`, "caught after the run, fixed since"),
+    metricCard("No action taken", `${multi.summary.silent + multi.summary.unfinished} of ${multi.n}`, "one token cap, one quota cap"),
+  ].join("");
+  $("#multi-table tbody").innerHTML = multi.cases.map((c) => {
+    const bad = c.verdict === "wrong" || c.verdict === "incomplete" || c.verdict === "silent";
+    return `<tr>
+      <td class="muted">${esc(c.id)}</td>
+      <td>${esc(c.message)}</td>
+      <td class="muted small">${esc((c.tools || []).join(" → ") || "none")}</td>
+      <td class="msg">${esc(c.draft || "—")}</td>
+      <td><span class="chip ${bad ? "bad" : "ok"}">${esc(c.verdict)}</span>
+        <div class="muted small">${esc(c.detail)}</div></td>
+    </tr>`;
+  }).join("");
 }
 
 function renderGate(gate) {

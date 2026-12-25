@@ -35,3 +35,15 @@ def test_tool_map_complete():
         "search_knowledge_base", "check_availability", "lookup_customer",
         "create_draft_reply", "escalate_to_human", "mark_spam",
     }
+
+
+def test_calendar_date_resolves_to_a_weekday():
+    out = check_availability.invoke({"date": "2026-12-24"})
+    assert out["weekday"] == "thursday"
+    assert out["slots"] == ["1pm-3pm"]
+
+
+def test_the_weekday_is_echoed_so_a_reply_can_be_checked_against_it():
+    out = check_availability.invoke({"date": "2026-12-26"})
+    assert out["weekday"] == "saturday"
+    assert out["slots"] == ["9am-11am"]

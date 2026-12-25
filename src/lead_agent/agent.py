@@ -1,7 +1,7 @@
 import json
 from typing import Annotated, TypedDict
 
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
@@ -39,16 +39,11 @@ def build_graph(model=None, mock=False):
     llm = model or get_llm(tools=TOOLS, mock=mock)
 
     def agent_node(state):
-        if not any(isinstance(m, ToolMessage) for m in state["messages"]):
-            evidence.reset()
-            for m in state["messages"]:
-                if isinstance(m, HumanMessage):
-                    evidence.set_message(m.content)
-                    break
         messages = [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
         return {"messages": [safe_invoke(llm, messages)]}
 
     def tools_node(state):
+        evidence.load(state["messages"], TERMINAL)
         last = state["messages"][-1]
         # lookups first, so a draft sent in the same turn is gated against fresh evidence
         calls = sorted(last.tool_calls, key=lambda tc: tc["name"] in TERMINAL)

@@ -151,6 +151,48 @@ def coverage(cases: list) -> dict:
     return report
 
 
+def multi_intent(report_path: Path, dataset_path: Path) -> dict:
+    """One reply, two questions. Only a loop can answer both."""
+    from eval.intents import missing
+
+    report = json.loads(report_path.read_text())
+    cases = load_cases(dataset_path)
+    rows, counts = [], {"both": 0, "incomplete": 0, "wrong": 0, "silent": 0, "unfinished": 0}
+    for result in report["results"].get("agent", []):
+        case = cases.get(result["id"], {})
+        draft = result.get("draft") or ""
+        needs = case.get("needs_intents", [])
+        if result["action"] == "error":
+            verdict, detail = "unfinished", "hit the daily request cap"
+        elif not draft:
+            verdict, detail = "silent", "returned no tool call"
+        else:
+            from eval.gate_replay import replay
+            from lead_agent.gate import review
+
+            gaps = missing(draft, needs)
+            ok, problems = replay(result, case.get("message", ""))
+            if not ok:
+                verdict = "wrong"
+                detail = "; ".join(problems)
+            elif gaps:
+                verdict, detail = "incomplete", f"missing {', '.join(gaps)}"
+            else:
+                verdict, detail = "both", "price and slot, both from tools"
+        counts[verdict] += 1
+        rows.append({
+            "id": result["id"],
+            "message": case.get("message", ""),
+            "draft": draft,
+            "tools": result.get("tool_calls", []),
+            "steps": result.get("steps", 0),
+            "cost_usd": round(result.get("cost_usd", 0), 6),
+            "verdict": verdict,
+            "detail": detail,
+        })
+    return {"cases": rows, "summary": counts, "n": len(rows)}
+
+
 def gate_replay(report_path: Path, dataset_path: Path) -> dict:
     """Replay saved drafts through the gate. No tokens: the evidence is already recorded."""
     from eval.gate_replay import replay
@@ -255,6 +297,7 @@ def main() -> None:
     parser.add_argument("--faults-only", action="store_true", help="attach faults to the existing bundle")
     parser.add_argument("--merge-baseline", default=None, help="replace baseline rows from a fresh run")
     parser.add_argument("--faults-baseline-report", default=None)
+    parser.add_argument("--multi-report", default=None)
     args = parser.parse_args()
 
     if args.merge_baseline:
@@ -275,6 +318,8 @@ def main() -> None:
                 Path(args.faults_baseline_report), Path(args.faults_dataset)
             )
         payload["coverage"] = coverage(payload["cases"])
+    if args.multi_report:
+        payload["multi"] = multi_intent(Path(args.multi_report), Path("eval/multi.jsonl"))
         out.write_text(json.dumps(payload, indent=1))
         print(f"attached faults to {out} ({payload['faults']['meta']['n']} cases)")
         return

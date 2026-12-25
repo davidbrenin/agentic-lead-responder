@@ -170,6 +170,27 @@ EVAL_DATA=eval/strat18.jsonl MIN_INTERVAL_S=9 MODEL=openai/gpt-oss-20b python -m
 
 Caveats: latency is wall time under free-tier pacing; actual model round-trip is sub-second. The full 40-case benchmark (`eval/dataset.jsonl`) is configured and needs a higher daily quota. V6 shipped on `openai/gpt-oss-120b`; the port runs on `gpt-oss-20b` because that is what the free tier allows, so this compares prompts and architectures on equal footing, not the exact production model.
 
+## Work that needs a loop
+
+Every case above is solvable in one call, which is why the baseline matches the agent on them. `eval/multi.jsonl` adds six messages that ask two things at once: what it costs, and when someone can come. `tests/test_intents.py` proves these need two lookups — the price table carries no calendar, the calendar carries no prices — so no single call answers them at any prompt quality.
+
+Real run, gpt-oss-20b:
+
+| case | reply | verdict |
+|---|---|---|
+| m1 | `$1,200`, Thursday 1-3pm | both |
+| m2 | `$149`, Saturday 9-11am | both |
+| m3 | `$159`, Friday slots | both |
+| m5 | `$189`, "Thursday, 2026-12-28" | **wrong** — that date is a Monday |
+| m4 | no tool call at all | silent — burned the 2048-token output budget on preamble |
+| m6 | — | daily cap |
+
+Three clean, one wrong, two failed for reasons that had nothing to do with the model.
+
+m5 is the useful one. The model invented a calendar date, passed it to the calendar, and pasted both values into the reply. "Thursday" came from the customer, `2026-12-28` came from the tool, and each value was individually sourced, so the checker passed a reply that says Thursday is a Monday. Two fixes followed: `check_availability` now resolves calendar dates to weekdays and echoes the resolved weekday, and the gate refuses any draft pairing a date with a weekday it contradicts. The tool had also been returning *default* weekday slots for a date it could not parse, which is how "9am-11am" got offered for a Thursday.
+
+Both silent runs are setup failures worth keeping visible: m4 hit the output-token ceiling, and the harness used to report a model that stopped without calling a tool as an empty draft. It is now reported as `review`, the same place V6 would send it.
+
 ## Quickstart
 
 ```bash

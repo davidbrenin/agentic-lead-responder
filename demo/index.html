@@ -90,6 +90,23 @@
     </p>
     <div class="metrics" id="coverage-cards"></div>
   </section>
+  <section class="panel" id="multi-panel" hidden>
+    <div class="panel-head">
+      <h2>Work that needs a loop</h2>
+      <span class="muted small" id="multi-note"></span>
+    </div>
+    <p class="muted small">
+      Each message asks two things: what it costs, and when someone can come. No single lookup
+      carries both — the price table has no calendar and the calendar has no prices, which
+      <code>tests/test_intents.py</code> asserts. A system with one call and no tools cannot answer
+      these at any prompt quality; it can only ask the customer to split the question.
+    </p>
+    <div class="metrics" id="multi-cards"></div>
+    <table class="table" id="multi-table">
+      <thead><tr><th>Case</th><th>Message</th><th>Tools run</th><th>Reply</th><th>Verdict</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
   <section class="panel" id="gate-panel" hidden>
     <div class="panel-head">
       <h2>The gate</h2>

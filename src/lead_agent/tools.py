@@ -1,4 +1,6 @@
 import json
+from datetime import date as _date
+from datetime import datetime as _datetime
 from pathlib import Path
 
 from langchain_core.tools import tool
@@ -30,18 +32,36 @@ def search_knowledge_base(query: str) -> dict:
     return {"matches": matches[:4]}
 
 
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def weekday_of(text):
+    """Resolve a weekday from words or a calendar date; the name is what the reply must use."""
+    lowered = (text or "").lower()
+    for day in WEEKDAYS:
+        if day in lowered:
+            return day
+    cleaned = lowered.strip()
+    for parse in (lambda w: _date.fromisoformat(w), lambda w: _datetime.strptime(w, "%m/%d/%Y").date()):
+        try:
+            return parse(cleaned).strftime("%A").lower()
+        except ValueError:
+            continue
+    return None
+
+
 @tool
 def check_availability(date: str) -> dict:
     """Check whether the business has an open appointment slot for a date or weekday."""
-    lowered = date.lower()
-    if "sunday" in lowered:
-        return {"date": date, "available": False, "reason": "closed on Sundays", "slots": []}
-    if "saturday" in lowered:
-        return {"date": date, "available": True, "slots": ["9am-11am"]}
+    day = weekday_of(date)
+    if day == "sunday":
+        return {"date": date, "weekday": day, "available": False, "reason": "closed on Sundays", "slots": []}
     slots = ["9am-11am", "1pm-3pm", "3pm-5pm"]
-    if "thursday" in lowered:
+    if day == "saturday":
+        slots = ["9am-11am"]
+    elif day == "thursday":
         slots = ["1pm-3pm"]
-    return {"date": date, "available": True, "slots": slots}
+    return {"date": date, "weekday": day, "available": True, "slots": slots}
 
 
 @tool
