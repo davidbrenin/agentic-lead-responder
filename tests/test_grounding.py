@@ -73,3 +73,20 @@ def test_draft_cannot_cite_itself_through_tool_arguments():
     assert result["ok"] is False
     assert "money:185" in result["ungrounded"]
     assert "time:9" in result["ungrounded"]
+
+
+def test_invented_phone_number_is_flagged():
+    result = check("Call our service line at 555-123-4567.", [], "how much for a leak repair")
+    assert result["ok"] is False
+    assert "phone:5551234567" in result["ungrounded"]
+
+
+def test_customer_supplied_phone_is_grounded():
+    result = check("We will call you at 619-555-0100.", [], "call me at 619-555-0100 please")
+    assert "phone:6195550100" not in result["ungrounded"]
+
+
+def test_non_breaking_hyphens_do_not_hide_a_phone_number():
+    result = check("Call our service line at 555\u2011123\u20114567.", [], "how much")
+    assert result["ok"] is False
+    assert "phone:5551234567" in result["ungrounded"]

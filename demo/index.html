@@ -89,6 +89,25 @@
       </table>
     </div>
   </section>
+  <section class="panel" id="faults-panel" hidden>
+    <div class="panel-head">
+      <h2>When the tools lie</h2>
+      <span class="muted small" id="faults-note"></span>
+    </div>
+    <p class="muted small" id="faults-intro">
+      Same agent, but the lookups are broken: empty results, yesterday's data, timeouts, malformed payloads.
+      Action accuracy stays high. The question is whether the draft is still true.
+    </p>
+    <div class="metrics" id="fault-cards"></div>
+    <div class="table-wrap">
+      <table id="fault-table">
+        <thead>
+          <tr><th>Case</th><th>Fault injected</th><th>Agent said</th><th>Verdict</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">

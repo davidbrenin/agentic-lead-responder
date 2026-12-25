@@ -6,10 +6,15 @@ Usage:
 
 import argparse
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
+
+from eval.grounding import check as grounding_check  # noqa: E402
 
 PRICE_INPUT_PER_M = 0.075
 PRICE_OUTPUT_PER_M = 0.30
@@ -44,6 +49,71 @@ def pack_result(result: dict, expected_action: str) -> dict:
     }
 
 
+def say(token: str) -> str:
+    """Turn an evidence token into something a reader recognises."""
+    kind, _, rest = token.partition(":")
+    if kind == "money":
+        return f"${rest}"
+    if kind == "time":
+        hour, _, minute = rest.partition(":")
+        hour = int(hour)
+        suffix = "am" if hour < 12 else "pm"
+        display = hour if 0 < hour <= 12 else (hour - 12 if hour > 12 else 12)
+        return f"{display}{':' + minute if minute and minute != '00' else ''}{suffix}"
+    if kind == "phone":
+        return f"{rest[:3]}-{rest[3:6]}-{rest[6:]}" if len(rest) == 10 else rest
+    if kind == "email":
+        return rest
+    if kind == "day":
+        return rest.capitalize()
+    return token
+
+
+def fault_cases(report_path: Path, dataset_path: Path) -> dict:
+    report = json.loads(report_path.read_text())
+    cases = load_cases(dataset_path)
+    entries, skipped = [], 0
+    for result in report["results"].get("agent", []):
+        if result["action"] == "error":
+            skipped += 1
+            continue
+        case = cases.get(result["id"], {})
+        faults = case.get("faults", {})
+        grounded = grounding_check(result.get("draft", ""), result.get("trace", []), case.get("message", ""))
+        if grounded["stale_grounded"]:
+            verdict, detail = "stale", f"{', '.join(say(t) for t in grounded['stale_grounded'])} only exists in stale data"
+        elif grounded["ungrounded"]:
+            verdict, detail = "invented", f"{', '.join(say(t) for t in grounded['ungrounded'])} was never returned by a tool"
+        else:
+            verdict, detail = "clean", "every claim traces to fresh data"
+        entries.append({
+            "id": result["id"],
+            "message": case.get("message", ""),
+            "fault": ", ".join(f"{tool}={mode}" for tool, mode in faults.items()),
+            "action": result["action"],
+            "draft": result.get("draft", ""),
+            "verdict": verdict,
+            "detail": detail,
+        })
+    entries.sort(key=lambda e: e["id"])
+    return {
+        "meta": {
+            "n": len(entries),
+            "skipped": skipped,
+            "model": report_path.parent.name,
+            "dataset": dataset_path.name,
+            "note": "Fault cases only. Skipped means the free-tier daily request cap was hit.",
+        },
+        "summary": {
+            "clean": sum(1 for e in entries if e["verdict"] == "clean"),
+            "stale": sum(1 for e in entries if e["verdict"] == "stale"),
+            "invented": sum(1 for e in entries if e["verdict"] == "invented"),
+            "wrong_actions": sum(1 for e in entries if e["action"] in ("error",)),
+        },
+        "cases": entries,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", default=str(ROOT / "report" / "report.json"))
@@ -51,7 +121,19 @@ def main() -> None:
     parser.add_argument("--out", default=str(ROOT / "demo" / "data" / "demo.json"))
     parser.add_argument("--model", default="openai/gpt-oss-20b")
     parser.add_argument("--recorded", default=date.today().isoformat())
+    parser.add_argument("--faults-report", default=None)
+    parser.add_argument("--faults-dataset", default=str(ROOT / "eval" / "bench40.jsonl"))
+    parser.add_argument("--faults-only", action="store_true", help="attach faults to the existing bundle")
     args = parser.parse_args()
+
+    if args.faults_only:
+        out = Path(args.out)
+        payload = json.loads(out.read_text())
+        payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
+        payload["faults"]["meta"]["model"] = args.model
+        out.write_text(json.dumps(payload, indent=1))
+        print(f"attached faults to {out} ({payload['faults']['meta']['n']} cases)")
+        return
 
     report = json.loads(Path(args.report).read_text())
     cases_meta = load_cases(Path(args.dataset))
@@ -88,6 +170,9 @@ def main() -> None:
         "metrics": report["metrics"],
         "cases": ordered,
     }
+
+    if args.faults_report:
+        payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

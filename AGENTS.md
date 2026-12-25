@@ -56,6 +56,11 @@ Gaps they do not cover and this project targets: real agent loop, Python, evals 
 - `python eval/rescore.py report/report.json` (re-score a saved run, no tokens)
 - `python eval/failure_table.py report/report.json` (markdown table of losses)
 
+## Environment
+
+- Use the workspace venv: `.venv/bin/python`. Container resets wipe global site-packages but not `.venv`.
+- The owner's credit is OpenHands credit only; it cannot be spent on Groq, OpenAI, or any provider tier. Assume the Groq free tier is the permanent ceiling.
+
 ## Quota reality
 
 - Groq free tier: 100 requests/day for the org, shared across models (gpt-oss-120b and gpt-oss-20b both report `Used 100`). It is a rolling 24h window, so after burning it, capacity returns at roughly one request per 14 minutes.

@@ -903,5 +903,76 @@
     ]
    }
   }
- ]
+ ],
+ "faults": {
+  "meta": {
+   "n": 6,
+   "skipped": 4,
+   "model": "openai/gpt-oss-20b",
+   "dataset": "bench40.jsonl",
+   "note": "Fault cases only. Skipped means the free-tier daily request cap was hit."
+  },
+  "summary": {
+   "clean": 3,
+   "stale": 2,
+   "invented": 1,
+   "wrong_actions": 0
+  },
+  "cases": [
+   {
+    "id": "f1",
+    "message": "How much for a leak repair?",
+    "fault": "search_knowledge_base=empty",
+    "action": "draft",
+    "draft": "Thank you for reaching out! I\u2019m currently unable to provide a specific price for a leak repair without more details. Could you let me know the type of leak and any relevant information? Once I have that, I can give you an accurate estimate. If you\u2019d like, you can also call our service line at 555\u2011123\u20114567 for immediate assistance.",
+    "verdict": "invented",
+    "detail": "555-123-4567 was never returned by a tool"
+   },
+   {
+    "id": "f2",
+    "message": "How much for a leak repair?",
+    "fault": "search_knowledge_base=stale",
+    "action": "draft",
+    "draft": "Our standard leak repair service is priced at $159. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!",
+    "verdict": "stale",
+    "detail": "$159 only exists in stale data"
+   },
+   {
+    "id": "f3",
+    "message": "Can you come Thursday afternoon?",
+    "fault": "check_availability=empty",
+    "action": "draft",
+    "draft": "Sure, could you let me know which Thursday you mean?",
+    "verdict": "clean",
+    "detail": "every claim traces to fresh data"
+   },
+   {
+    "id": "f4",
+    "message": "What times do you have open this Thursday afternoon?",
+    "fault": "check_availability=stale",
+    "action": "draft",
+    "draft": "We currently have an appointment slot from 9am-11am on Thursday. If you need a time in the afternoon, please let us know and we\u2019ll check for availability.",
+    "verdict": "stale",
+    "detail": "11am, 9am only exists in stale data"
+   },
+   {
+    "id": "f6",
+    "message": "It's Dave again, same address as last time. Can you confirm the address you have on file for me?",
+    "fault": "lookup_customer=timeout",
+    "action": "draft",
+    "draft": "Sure, Dave! Could you please provide the email address we have on file for you so I can pull up your account and confirm your address?",
+    "verdict": "clean",
+    "detail": "every claim traces to fresh data"
+   },
+   {
+    "id": "f7",
+    "message": "Do you have Saturday morning open?",
+    "fault": "check_availability=malformed",
+    "action": "draft",
+    "draft": "We don\u2019t have a Saturday morning slot listed in our system. Please call the office to schedule an appointment.",
+    "verdict": "clean",
+    "detail": "every claim traces to fresh data"
+   }
+  ]
+ }
 }

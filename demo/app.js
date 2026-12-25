@@ -436,6 +436,37 @@ function renderResults() {
   $("#case-table tbody").innerHTML = rows;
 
   $("#results-note").textContent = `${meta.n} cases · ${shortModel(meta.model)}`;
+  renderFaults(state.data.faults);
+}
+
+function renderFaults(faults) {
+  const panel = $("#faults-panel");
+  if (!faults || !faults.cases.length) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const { summary, meta } = faults;
+  const n = meta.n;
+  $("#faults-note").textContent = `${n} fault cases · ${shortModel(meta.model)}${meta.skipped ? ` · ${meta.skipped} skipped at daily cap` : ""}`;
+
+  $("#fault-cards").innerHTML = [
+    metricCard("Confident and wrong", `${summary.stale + summary.invented} of ${n}`, "drafts a reviewer would approve"),
+    metricCard("Stale data quoted", `${summary.stale}`, "yesterday's price or slot"),
+    metricCard("Invented data quoted", `${summary.invented}`, "value no tool returned"),
+    metricCard("Wrong action", `${summary.wrong_actions}`, "agent still chose correctly"),
+  ].join("");
+
+  $("#fault-table tbody").innerHTML = faults.cases.map((c) => {
+    const bad = c.verdict !== "clean";
+    return `<tr>
+      <td class="muted">${esc(c.id)}</td>
+      <td><code>${esc(c.fault)}</code><div class="muted small">${esc(c.message)}</div></td>
+      <td class="msg">${esc(c.draft)}</td>
+      <td><span class="chip ${bad ? "bad" : "ok"}">${esc(c.verdict)}</span>
+        <div class="muted small">${esc(c.detail)}</div></td>
+    </tr>`;
+  }).join("");
 }
 
 async function init() {

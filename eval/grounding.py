@@ -12,8 +12,18 @@ MONEY = re.compile(r"\$\s?([0-9][0-9,]*)")
 BARE = re.compile(r"(?<![\w$])([0-9][0-9,]{1,6})(?![\w])")
 TIME = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s?(am|pm)\b", re.IGNORECASE)
 DAY = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.IGNORECASE)
+PHONE = re.compile(r"\b(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b")
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 TERMINAL = {"create_draft_reply", "escalate_to_human", "mark_spam"}
+
+
+UNICODE_PUNCT = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u00a0": " "})
+
+
+def _clean(text):
+    """Models emit non-breaking hyphens and dashes; treat them as ASCII before matching."""
+    return (text or "").translate(UNICODE_PUNCT)
 
 
 def _int(raw):
@@ -44,14 +54,24 @@ def _days(text):
     return {"day:" + m.group(1).lower() for m in DAY.finditer(text or "")}
 
 
+def _phones(text):
+    return {"phone:" + re.sub(r"\D", "", m.group(0)) for m in PHONE.finditer(text or "")}
+
+
+def _emails(text):
+    return {"email:" + m.group(0).lower() for m in EMAIL.finditer(text or "")}
+
+
 def extract(text):
-    """Claims a draft is making: explicit money, times, and weekdays."""
-    return _money(text) | _times(text) | _days(text)
+    """Claims a draft is making: money, times, weekdays, phone numbers, emails."""
+    text = _clean(text)
+    return _money(text) | _times(text) | _days(text) | _phones(text) | _emails(text)
 
 
 def _support(text):
     """What the evidence can back up. Tool payloads carry bare numbers, not $ amounts."""
-    return _money(text) | _bare(text) | _times(text) | _days(text)
+    text = _clean(text)
+    return _money(text) | _bare(text) | _times(text) | _days(text) | _phones(text) | _emails(text)
 
 
 def _result_text(trace, stale):
