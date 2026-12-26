@@ -456,7 +456,7 @@ function renderMulti(multi) {
   if (gate) {
     const refused = gate.cases.filter((c) => !c.ok);
     $("#multi-gate").innerHTML = refused.length
-      ? `Replayed through the current gate: ${gate.passed} of ${gate.n} pass, ${refused.length} refused —
+      ? `Replayed through the current gate: ${gate.passed} of ${gate.cases.length} pass, ${refused.length} refused —
          <code>${esc(refused.map((c) => `${c.id}: ${c.problems.join("; ")}`).join(" · "))}</code>`
       : "";
   }
