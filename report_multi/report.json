@@ -203,15 +203,74 @@
    {
     "category": "normal",
     "action": "draft",
-    "draft": "",
-    "tool_calls": [],
-    "steps": 0,
-    "tokens_in": 453,
-    "tokens_out": 2048,
-    "latency_ms": 3414.286710001761,
-    "trace": [],
+    "draft": "Hi! The cost to repair a running toilet is $129. We have open slots on Friday, 12/30/2026, including 1\u20113\u202fpm and 3\u20115\u202fpm. Let me know which time works best for you, and we\u2019ll schedule it. Thanks!",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 4,
+    "tokens_in": 2385,
+    "tokens_out": 659,
+    "latency_ms": 3393.6558439963846,
+    "trace": [
+     {
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "toilet repair cost for running toilet"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-29"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-29\", \"weekday\": \"tuesday\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-30"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-30\", \"weekday\": \"wednesday\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hi! The cost to repair a running toilet is $129. We have open slots on Friday, 12/30/2026, including 1\u20113\u202fpm and 3\u20115\u202fpm. Let me know which time works best for you, and we\u2019ll schedule it. Thanks!"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hi! The cost to repair a running toilet is $129. We have open slots on Friday, 12/30/2026, including 1\\u20113\\u202fpm and 3\\u20115\\u202fpm. Let me know which time works best for you, and we\\u2019ll schedule it. Thanks!\"}"
+     }
+    ],
     "grounding": {
-     "claims": [],
+     "claims": [
+      "day:friday",
+      "money:129",
+      "time:15",
+      "time:17"
+     ],
      "ungrounded": [],
      "stale_grounded": [],
      "ok": true
@@ -290,25 +349,105 @@
     "system": "agent"
    },
    {
-    "category": "error",
-    "action": "error",
-    "draft": "",
-    "tool_calls": [],
-    "steps": 0,
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "latency_ms": 6680.484530996182,
+    "category": "normal",
+    "action": "draft",
+    "draft": "Hello! Our drain cleaning service is priced at $149. We have an available slot on Saturday, 2026-12-26, from 9:00\u202fam to 11:00\u202fam. Let us know if you'd like to book that time or if you have any other questions.",
+    "tool_calls": [
+     "search_knowledge_base",
+     "check_availability",
+     "check_availability",
+     "check_availability",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 6,
+    "tokens_in": 3971,
+    "tokens_out": 937,
+    "latency_ms": 33070.07986299868,
     "trace": [
      {
-      "type": "error",
-      "error": "daily request cap reached on this model; wait for the reset or run fewer cases"
+      "type": "tool_call",
+      "name": "search_knowledge_base",
+      "args": {
+       "query": "drain cleaning price"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "search_knowledge_base",
+      "result": "{\"matches\": [{\"topic\": \"pricing\", \"detail\": {\"drain_cleaning\": 149, \"leak_repair\": 189, \"toilet_repair\": 129, \"water_heater_install\": 1200, \"faucet_install\": 159, \"inspection\": 79, \"emergency_callout\": 250}}]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-30"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-30\", \"weekday\": \"wednesday\", \"available\": true, \"slots\": [\"9am-11am\", \"1pm-3pm\", \"3pm-5pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-31"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-31\", \"weekday\": \"thursday\", \"available\": true, \"slots\": [\"1pm-3pm\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-27"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-27\", \"weekday\": \"sunday\", \"available\": false, \"reason\": \"closed on Sundays\", \"slots\": []}"
+     },
+     {
+      "type": "tool_call",
+      "name": "check_availability",
+      "args": {
+       "date": "2026-12-26"
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "check_availability",
+      "result": "{\"date\": \"2026-12-26\", \"weekday\": \"saturday\", \"available\": true, \"slots\": [\"9am-11am\"]}"
+     },
+     {
+      "type": "tool_call",
+      "name": "create_draft_reply",
+      "args": {
+       "draft": "Hello! Our drain cleaning service is priced at $149. We have an available slot on Saturday, 2026-12-26, from 9:00\u202fam to 11:00\u202fam. Let us know if you'd like to book that time or if you have any other questions."
+      }
+     },
+     {
+      "type": "tool_result",
+      "name": "create_draft_reply",
+      "result": "{\"status\": \"drafted\", \"draft\": \"Hello! Our drain cleaning service is priced at $149. We have an available slot on Saturday, 2026-12-26, from 9:00\\u202fam to 11:00\\u202fam. Let us know if you'd like to book that time or if you have any other questions.\"}"
      }
     ],
     "grounding": {
-     "claims": [],
+     "claims": [
+      "day:saturday",
+      "money:149",
+      "time:11",
+      "time:9"
+     ],
      "ungrounded": [],
      "stale_grounded": [],
-     "ok": false
+     "ok": true
     },
     "faults": {},
     "id": "m6",

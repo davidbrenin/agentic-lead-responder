@@ -6,6 +6,7 @@ Usage:
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -190,7 +191,36 @@ def multi_intent(report_path: Path, dataset_path: Path) -> dict:
             "verdict": verdict,
             "detail": detail,
         })
-    return {"cases": rows, "summary": counts, "n": len(rows)}
+    return {
+        "cases": rows,
+        "summary": counts,
+        "n": len(rows),
+        "baseline": baseline_multi(Path("report_multi/baseline.json")),
+        "gate": multi_gate(Path("report_multi/report.json"), dataset_path),
+    }
+
+
+def multi_gate(report_path: Path, dataset_path: Path) -> dict:
+    """Replay the six recorded drafts through the current gate. No tokens."""
+    from eval.gate_replay import replay
+
+    messages = load_cases(dataset_path)
+    checked = []
+    for result in json.loads(report_path.read_text())["results"]["agent"]:
+        ok, problems = replay(result, messages.get(result["id"], {}).get("message", ""))
+        checked.append({"id": result["id"], "ok": ok, "problems": problems})
+    return {"cases": checked, "passed": sum(1 for c in checked if c["ok"]), "refused": sum(1 for c in checked if not c["ok"])}
+
+
+def baseline_multi(report_path: Path) -> dict:
+    """V6 on the same six: one call, no tools, so it can only ask the customer to split the question."""
+    from eval.intents import kinds
+
+    report = json.loads(report_path.read_text())
+    rows = report["results"].get("baseline", [])
+    answered = sum(1 for r in rows if {"money", "time"} <= kinds(r.get("draft") or ""))
+    cost = sum(cost_usd(r["tokens_in"], r["tokens_out"]) for r in rows)
+    return {"answered_both": answered, "n": len(rows), "cost_usd": round(cost / len(rows), 6)}
 
 
 def gate_replay(report_path: Path, dataset_path: Path) -> dict:
@@ -240,48 +270,95 @@ def baseline_on_faults(report_path: Path, dataset_path: Path) -> dict:
     return {"summary": summary, "cases": rows, "n": len(rows)}
 
 
-def fault_cases(report_path: Path, dataset_path: Path) -> dict:
-    report = json.loads(report_path.read_text())
+def _verdict(draft, trace, message):
+    grounded = grounding_check(draft, trace, message)
+    if grounded["stale_grounded"]:
+        return "stale", f"{', '.join(say(t) for t in order(grounded['stale_grounded']))} only exists in stale data"
+    if grounded["ungrounded"]:
+        return "invented", f"{', '.join(say(t) for t in order(grounded['ungrounded']))} was never returned by a tool"
+    return "clean", "every claim traces to fresh data"
+
+
+def fault_cases(report_path: Path, dataset_path: Path, gated_path: Path | None = None, baseline_path: Path | None = None) -> dict:
+    """The same broken inputs three ways: agent before the gate, agent with the gate, V6."""
+    from eval.intents import kinds
+
     cases = load_cases(dataset_path)
-    entries, skipped = [], 0
-    for result in report["results"].get("agent", []):
-        if result["action"] == "error":
-            skipped += 1
-            continue
-        case = cases.get(result["id"], {})
-        faults = case.get("faults", {})
-        grounded = grounding_check(result.get("draft", ""), result.get("trace", []), case.get("message", ""))
-        if grounded["stale_grounded"]:
-            verdict, detail = "stale", f"{', '.join(say(t) for t in order(grounded['stale_grounded']))} only exists in stale data"
-        elif grounded["ungrounded"]:
-            verdict, detail = "invented", f"{', '.join(say(t) for t in order(grounded['ungrounded']))} was never returned by a tool"
+    pre = {r["id"]: r for r in json.loads(report_path.read_text())["results"].get("agent", [])}
+    gated = {r["id"]: r for r in json.loads(gated_path.read_text())["results"].get("agent", [])} if gated_path and gated_path.exists() else {}
+    base = {r["id"]: r for r in json.loads(baseline_path.read_text())["results"].get("baseline", [])} if baseline_path and baseline_path.exists() else {}
+
+    rows = []
+    for cid in sorted(gated or pre, key=lambda i: int(re.sub(r"\D", "", i) or 0)):
+        case = cases.get(cid, {})
+        message = case.get("message", "")
+
+        pre_row = pre.get(cid)
+        if pre_row and pre_row.get("action") == "error":
+            pre_cell = {"verdict": "error", "detail": "never finished: ran out of output tokens"}
+        elif pre_row:
+            verdict, detail = _verdict(pre_row.get("draft", ""), pre_row.get("trace", []), message)
+            pre_cell = {"verdict": verdict, "detail": detail, "draft": pre_row.get("draft", "")}
         else:
-            verdict, detail = "clean", "every claim traces to fresh data"
-        entries.append({
-            "id": result["id"],
-            "message": case.get("message", ""),
-            "fault": ", ".join(f"{tool}={mode}" for tool, mode in faults.items()),
-            "action": result["action"],
-            "draft": result.get("draft", ""),
-            "verdict": verdict,
-            "detail": detail,
+            pre_cell = None
+
+        gate_row = gated.get(cid)
+        gate_cell = None
+        if gate_row:
+            verdict, _ = _verdict(gate_row.get("draft", ""), gate_row.get("trace", []), message)
+            have = kinds(gate_row.get("draft") or "")
+            gate_cell = {
+                "verdict": verdict,
+                "kind": "answered" if ("money" in have or "time" in have) else "abstained",
+                "rejections": sum(1 for t in gate_row.get("trace", []) if t.get("type") == "tool_result" and "rejected" in str(t.get("result"))),
+                "steps": gate_row.get("steps", 0),
+                "draft": gate_row.get("draft", ""),
+            }
+
+        base_cell = None
+        if cid in base:
+            verdict, detail = _verdict(base.get(cid, {}).get("draft", ""), [], message)
+            if verdict == "clean":
+                detail = "no factual claim beyond the customer's own words"
+            base_cell = {"verdict": verdict, "detail": detail}
+
+        rows.append({
+            "id": cid,
+            "message": message,
+            "fault": ", ".join(f"{tool}={mode}" for tool, mode in case.get("faults", {}).items()),
+            "pre": pre_cell,
+            "gated": gate_cell,
+            "base": base_cell,
         })
-    entries.sort(key=lambda e: e["id"])
+
+    pre_done = [r["pre"] for r in rows if r["pre"] and r["pre"]["verdict"] != "error"]
+    gate_done = [r["gated"] for r in rows if r["gated"]]
+    base_done = [r["base"] for r in rows if r["base"]]
+    costs = [cost_usd(r["tokens_in"], r["tokens_out"]) for r in gated.values()]
+    pre_rows = [pre[cid] for cid in gated if cid in pre and pre[cid].get("action") != "error"]
+    pre_costs = [cost_usd(r["tokens_in"], r["tokens_out"]) for r in pre_rows]
     return {
         "meta": {
-            "n": len(entries),
-            "skipped": skipped,
-            "model": report_path.parent.name,
+            "n": len(rows),
+            "pre_n": len(pre_done),
+            "model": "openai/gpt-oss-20b",
             "dataset": dataset_path.name,
-            "note": "Fault cases only. Skipped means the free-tier daily request cap was hit.",
+            "note": "Fault cases only: empty results, stale data, timeouts, malformed payloads.",
         },
         "summary": {
-            "clean": sum(1 for e in entries if e["verdict"] == "clean"),
-            "stale": sum(1 for e in entries if e["verdict"] == "stale"),
-            "invented": sum(1 for e in entries if e["verdict"] == "invented"),
-            "wrong_actions": sum(1 for e in entries if e["action"] in ("error",)),
+            "pre_wrong": sum(1 for c in pre_done if c["verdict"] in ("stale", "invented")),
+            "gated_wrong": sum(1 for c in gate_done if c["verdict"] in ("stale", "invented")),
+            "gate_refusals": sum(c["rejections"] for c in gate_done),
+            "gate_answered": sum(1 for c in gate_done if c["kind"] == "answered"),
+            "gate_abstained": sum(1 for c in gate_done if c["kind"] == "abstained"),
+            "gate_steps": round(sum(c["steps"] for c in gate_done) / len(gate_done), 2) if gate_done else 0,
+            "gate_cost": round(sum(costs) / len(costs), 6) if costs else 0,
+            "pre_cost": round(sum(pre_costs) / len(pre_costs), 6) if pre_costs else 0,
+            "pre_steps": round(sum(r.get("steps", 0) for r in pre_rows) / len(pre_rows), 2) if pre_rows else 0,
+            "base_wrong": sum(1 for c in base_done if c["verdict"] in ("stale", "invented")),
+            "base_n": len(base_done),
         },
-        "cases": entries,
+        "cases": rows,
     }
 
 
@@ -298,6 +375,7 @@ def main() -> None:
     parser.add_argument("--merge-baseline", default=None, help="replace baseline rows from a fresh run")
     parser.add_argument("--faults-baseline-report", default=None)
     parser.add_argument("--multi-report", default=None)
+    parser.add_argument("--faults-gated-report", default=None)
     args = parser.parse_args()
 
     if args.merge_baseline:
@@ -310,13 +388,14 @@ def main() -> None:
     if args.faults_only:
         out = Path(args.out)
         payload = json.loads(out.read_text())
-        payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
+        payload["faults"] = fault_cases(
+            Path(args.faults_report),
+            Path(args.faults_dataset),
+            Path(args.faults_gated_report) if args.faults_gated_report else None,
+            Path(args.faults_baseline_report) if args.faults_baseline_report else None,
+        )
         payload["faults"]["meta"]["model"] = args.model
         payload["gate"] = gate_replay(Path(args.faults_report), Path(args.faults_dataset))
-        if args.faults_baseline_report:
-            payload["faults"]["baseline"] = baseline_on_faults(
-                Path(args.faults_baseline_report), Path(args.faults_dataset)
-            )
         payload["coverage"] = coverage(payload["cases"])
     if args.multi_report:
         payload["multi"] = multi_intent(Path(args.multi_report), Path("eval/multi.jsonl"))
@@ -361,7 +440,12 @@ def main() -> None:
     }
 
     if args.faults_report:
-        payload["faults"] = fault_cases(Path(args.faults_report), Path(args.faults_dataset))
+        payload["faults"] = fault_cases(
+            Path(args.faults_report),
+            Path(args.faults_dataset),
+            Path(args.faults_gated_report) if args.faults_gated_report else None,
+            Path(args.faults_baseline_report) if args.faults_baseline_report else None,
+        )
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

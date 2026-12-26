@@ -451,10 +451,19 @@ function renderMulti(multi) {
   panel.hidden = false;
   const done = multi.n - multi.summary.unfinished - multi.summary.silent;
   $("#multi-note").textContent = `${multi.n} cases · ${done} completed · gpt-oss-20b`;
+  const base = multi.baseline || { answered_both: 0, n: multi.n, cost_usd: 0 };
+  const gate = multi.gate;
+  if (gate) {
+    const refused = gate.cases.filter((c) => !c.ok);
+    $("#multi-gate").innerHTML = refused.length
+      ? `Replayed through the current gate: ${gate.passed} of ${gate.n} pass, ${refused.length} refused —
+         <code>${esc(refused.map((c) => `${c.id}: ${c.problems.join("; ")}`).join(" · "))}</code>`
+      : "";
+  }
   $("#multi-cards").innerHTML = [
-    metricCard("Both questions answered", `${multi.summary.both} of ${done}`, "price and slot in one reply"),
-    metricCard("Wrong facts", `${multi.summary.wrong} of ${done}`, "caught after the run, fixed since"),
-    metricCard("No action taken", `${multi.summary.silent + multi.summary.unfinished} of ${multi.n}`, "one token cap, one quota cap"),
+    metricCard("Agent: both answered", `${multi.summary.both} of ${multi.n}`, "price and slot in one reply"),
+    metricCard("V6: both answered", `${base.answered_both} of ${base.n}`, "one call, no calendar to look at"),
+    metricCard("Agent: wrong facts", `${multi.summary.wrong} of ${multi.n}`, "date contradicted the weekday; refused since"),
   ].join("");
   $("#multi-table tbody").innerHTML = multi.cases.map((c) => {
     const bad = c.verdict === "wrong" || c.verdict === "incomplete" || c.verdict === "silent";
@@ -517,36 +526,34 @@ function renderFaults(faults) {
     return;
   }
   panel.hidden = false;
-  const { summary, meta } = faults;
-  const n = meta.n;
-  $("#faults-note").textContent = `${n} fault cases · ${shortModel(meta.model)}${meta.skipped ? ` · ${meta.skipped} skipped at daily cap` : ""}`;
+  const { summary: s, meta } = faults;
+  $("#faults-note").textContent = `${meta.n} fault cases · ${shortModel(meta.model)}`;
 
-  const agentWrong = summary.stale + summary.invented;
-  const base = faults.baseline;
-  const baseWrong = base ? base.summary.stale + base.summary.invented : null;
+  const chip = (v, detail) => `<span class="chip ${v === "clean" ? "ok" : "bad"}">${esc(v)}</span>
+      ${detail ? `<div class="muted small">${esc(detail)}</div>` : ""}`;
+
   $("#fault-cards").innerHTML = [
-    metricCard("Agent: wrong but confident", `${agentWrong} of ${n}`, "quoted stale or invented data"),
-    metricCard("Agent: held up", `${summary.clean} of ${n}`, "escalated or declined instead"),
-    metricCard("V6: wrong but confident", base ? `${baseWrong} of ${base.n}` : "—", "it never quotes, so it cannot misquote"),
-    metricCard("V6: answered with data", base ? `0 of ${base.n}` : "—", "asks for details instead"),
+    metricCard("No gate: wrong", `${s.pre_wrong} of ${meta.pre_n}`, "quoted stale or invented data"),
+    metricCard("Gate on: wrong", `${s.gated_wrong} of ${meta.n}`, `${s.gate_refusals} refusals along the way`),
+    metricCard("Gate on: answered", `${s.gate_answered} of ${meta.n}`, "the rest asked the customer instead"),
+    metricCard("Cost per lead", `$${s.gate_cost.toFixed(5)}`, `$${s.pre_cost.toFixed(5)} before, ${(s.gate_cost / Math.max(s.pre_cost, 1e-9)).toFixed(1)}x`),
   ].join("");
 
-  const baseCases = (faults.baseline && faults.baseline.cases) || {};
   $("#fault-table tbody").innerHTML = faults.cases.map((c) => {
-    const bad = c.verdict !== "clean";
-    const other = baseCases[c.id];
-    const otherBad = other && (other.verdict === "stale" || other.verdict === "invented" || other.verdict === "error");
-    const otherCell = other
-      ? `<span class="chip ${otherBad ? "bad" : "ok"}">${esc(other.verdict)}</span>
-         <div class="muted small">${esc(other.detail)}</div>`
+    const pre = c.pre
+      ? chip(c.pre.verdict, c.pre.detail)
       : `<span class="muted small">not run</span>`;
+    const gated = c.gated
+      ? `${chip(c.gated.verdict, c.gated.rejections ? `${c.gated.rejections} refusal${c.gated.rejections > 1 ? "s" : ""}, then ${c.gated.kind}` : c.gated.kind)}`
+      : `<span class="muted small">not run</span>`;
+    const base = c.base ? chip(c.base.verdict, c.base.detail) : `<span class="muted small">not run</span>`;
     return `<tr>
       <td class="muted">${esc(c.id)}</td>
-      <td><code>${esc(c.fault)}</code><div class="muted small">${esc(c.message)}</div></td>
-      <td class="msg">${esc(c.draft)}</td>
-      <td><span class="chip ${bad ? "bad" : "ok"}">${esc(c.verdict)}</span>
-        <div class="muted small">${esc(c.detail)}</div></td>
-      <td>${otherCell}</td>
+      <td><code>${esc(c.fault)}</code></td>
+      <td>${pre}</td>
+      <td>${gated}</td>
+      <td class="msg">${esc((c.gated && c.gated.draft) || (c.pre && c.pre.draft) || "—")}</td>
+      <td>${base}</td>
     </tr>`;
   }).join("");
 }

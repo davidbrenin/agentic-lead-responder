@@ -1,0 +1,102 @@
+{
+  "metrics": {
+    "baseline": {
+      "n": 6,
+      "success_rate": 0.0,
+      "action_accuracy": 1.0,
+      "category_accuracy": 1.0,
+      "hallucination_rate": 0.0,
+      "silent_wrong_draft_rate": 0.0,
+      "ungrounded_claim_rate": 0.0,
+      "stale_grounded_rate": 0.0,
+      "intent_coverage_rate": 0.0,
+      "avg_cost_usd": 0.00021,
+      "avg_steps": 1.0,
+      "avg_tool_calls": 0.0,
+      "latency_p50_ms": 1403.4,
+      "latency_p95_ms": 1572.5
+    }
+  },
+  "results": {
+    "baseline": [
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out about your leaking water heater. Could you please provide your address and any preferred times on Thursday afternoon so we can arrange a suitable appointment? We\u2019ll confirm the details once we have the information.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 361,
+        "tokens_out": 196,
+        "latency_ms": 436.1921040035668,
+        "trace": [],
+        "id": "m1",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out about your slow kitchen drain. We can definitely help with a drain cleaning. Could you please provide your address and a preferred time on Saturday morning so we can schedule a visit? We\u2019ll give you a detailed estimate once we have the details.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 362,
+        "tokens_out": 231,
+        "latency_ms": 1448.4392700032913,
+        "trace": [],
+        "id": "m2",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out. Could you please provide the address and any specific details about the faucet you\u2019d like installed? We\u2019ll check our schedule for Friday and get back to you with available times.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 362,
+        "tokens_out": 204,
+        "latency_ms": 1572.514860003139,
+        "trace": [],
+        "id": "m3",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out about your running toilet. To provide an accurate estimate, could you please share your address and any additional details? We can also discuss availability for Friday afternoon.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 359,
+        "tokens_out": 267,
+        "latency_ms": 1403.3602209965466,
+        "trace": [],
+        "id": "m4",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for reaching out. To provide an accurate estimate, could you please share the location of the leak and any details about the issue? We can then schedule a technician for Thursday if that works for you.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 356,
+        "tokens_out": 184,
+        "latency_ms": 1376.3340519944904,
+        "trace": [],
+        "id": "m5",
+        "system": "baseline"
+      },
+      {
+        "category": "normal",
+        "action": "draft",
+        "draft": "Thank you for your interest in our drain cleaning service. Could you please provide your address and any preferred time on Saturday so we can check availability? We will get back to you with pricing details shortly.",
+        "tool_calls": [],
+        "steps": 1,
+        "tokens_in": 357,
+        "tokens_out": 192,
+        "latency_ms": 1512.2608999954537,
+        "trace": [],
+        "id": "m6",
+        "system": "baseline"
+      }
+    ]
+  }
+}

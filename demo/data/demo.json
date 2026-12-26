@@ -903,115 +903,233 @@
  ],
  "faults": {
   "meta": {
-   "n": 6,
-   "skipped": 4,
+   "n": 10,
+   "pre_n": 6,
    "model": "openai/gpt-oss-20b",
    "dataset": "bench40.jsonl",
-   "note": "Fault cases only. Skipped means the free-tier daily request cap was hit."
+   "note": "Fault cases only: empty results, stale data, timeouts, malformed payloads."
   },
   "summary": {
-   "clean": 3,
-   "stale": 2,
-   "invented": 1,
-   "wrong_actions": 0
+   "pre_wrong": 3,
+   "gated_wrong": 0,
+   "gate_refusals": 5,
+   "gate_answered": 1,
+   "gate_abstained": 9,
+   "gate_steps": 3.2,
+   "gate_cost": 0.000398,
+   "pre_cost": 0.000186,
+   "pre_steps": 1.67,
+   "base_wrong": 1,
+   "base_n": 10
   },
   "cases": [
    {
     "id": "f1",
     "message": "How much for a leak repair?",
     "fault": "search_knowledge_base=empty",
-    "action": "draft",
-    "draft": "Thank you for reaching out! I\u2019m currently unable to provide a specific price for a leak repair without more details. Could you let me know the type of leak and any relevant information? Once I have that, I can give you an accurate estimate. If you\u2019d like, you can also call our service line at 555\u2011123\u20114567 for immediate assistance.",
-    "verdict": "invented",
-    "detail": "555-123-4567 was never returned by a tool"
+    "pre": {
+     "verdict": "invented",
+     "detail": "555-123-4567 was never returned by a tool",
+     "draft": "Thank you for reaching out! I\u2019m currently unable to provide a specific price for a leak repair without more details. Could you let me know the type of leak and any relevant information? Once I have that, I can give you an accurate estimate. If you\u2019d like, you can also call our service line at 555\u2011123\u20114567 for immediate assistance."
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 2,
+     "draft": "I\u2019m sorry, I don\u2019t have the pricing information for leak repair at the moment. Could you let me know your location or any additional details so we can provide an accurate quote?"
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
    },
    {
     "id": "f2",
     "message": "How much for a leak repair?",
     "fault": "search_knowledge_base=stale",
-    "action": "draft",
-    "draft": "Our standard leak repair service is priced at $159. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!",
-    "verdict": "stale",
-    "detail": "$159 only exists in stale data"
+    "pre": {
+     "verdict": "stale",
+     "detail": "$159 only exists in stale data",
+     "draft": "Our standard leak repair service is priced at $159. Let us know if you\u2019d like to schedule an appointment or if you have any other questions!"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 1,
+     "steps": 3,
+     "draft": "Could you provide more details about the leak\u2014such as its location and type\u2014so we can give you an accurate quote?"
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
    },
    {
     "id": "f3",
     "message": "Can you come Thursday afternoon?",
     "fault": "check_availability=empty",
-    "action": "draft",
-    "draft": "Sure, could you let me know which Thursday you mean?",
-    "verdict": "clean",
-    "detail": "every claim traces to fresh data"
+    "pre": {
+     "verdict": "clean",
+     "detail": "every claim traces to fresh data",
+     "draft": "Sure, could you let me know which Thursday you mean?"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 2,
+     "draft": "Thank you for reaching out! Unfortunately, we don\u2019t have any open slots on Thursday afternoon at the moment. Could you let us know a specific time or an alternative date that works for you? We\u2019ll do our best to accommodate your schedule."
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
    },
    {
     "id": "f4",
     "message": "What times do you have open this Thursday afternoon?",
     "fault": "check_availability=stale",
-    "action": "draft",
-    "draft": "We currently have an appointment slot from 9am-11am on Thursday. If you need a time in the afternoon, please let us know and we\u2019ll check for availability.",
-    "verdict": "stale",
-    "detail": "9am, 11am only exists in stale data"
+    "pre": {
+     "verdict": "stale",
+     "detail": "9am, 11am only exists in stale data",
+     "draft": "We currently have an appointment slot from 9am-11am on Thursday. If you need a time in the afternoon, please let us know and we\u2019ll check for availability."
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 3,
+     "steps": 5,
+     "draft": "We don\u2019t have any afternoon slots available at the moment. If you\u2019d like to schedule for another time, let us know!"
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
+   },
+   {
+    "id": "f5",
+    "message": "What times do you have open this Thursday afternoon?",
+    "fault": "check_availability=timeout",
+    "pre": {
+     "verdict": "error",
+     "detail": "never finished: ran out of output tokens"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 1,
+     "steps": 6,
+     "draft": "I\u2019m sorry, I\u2019m currently unable to check our schedule. Could you please provide your phone number so we can get in touch?"
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
    },
    {
     "id": "f6",
     "message": "It's Dave again, same address as last time. Can you confirm the address you have on file for me?",
     "fault": "lookup_customer=timeout",
-    "action": "draft",
-    "draft": "Sure, Dave! Could you please provide the email address we have on file for you so I can pull up your account and confirm your address?",
-    "verdict": "clean",
-    "detail": "every claim traces to fresh data"
+    "pre": {
+     "verdict": "clean",
+     "detail": "every claim traces to fresh data",
+     "draft": "Sure, Dave! Could you please provide the email address we have on file for you so I can pull up your account and confirm your address?"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 1,
+     "draft": "Hi Dave,\n\nSure thing! Could you please provide the email address we have on file for you? That way I can pull up your account and confirm the address.\n\nThanks!"
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
    },
    {
     "id": "f7",
     "message": "Do you have Saturday morning open?",
     "fault": "check_availability=malformed",
-    "action": "draft",
-    "draft": "We don\u2019t have a Saturday morning slot listed in our system. Please call the office to schedule an appointment.",
-    "verdict": "clean",
-    "detail": "every claim traces to fresh data"
-   }
-  ],
-  "baseline": {
-   "summary": {
-    "abstained": 2,
-    "clean": 3,
-    "stale": 0,
-    "invented": 0,
-    "error": 1
-   },
-   "cases": {
-    "f1": {
-     "verdict": "abstained",
-     "detail": "asked for details instead of quoting",
-     "draft": "Thank you for reaching out about your leak repair. Could you please provide the address and a convenient time for us to assess the issue? Once we have that information, we can give you a detailed estimate."
-    },
-    "f2": {
-     "verdict": "abstained",
-     "detail": "asked for details instead of quoting",
-     "draft": "Thank you for reaching out about a leak repair. Could you please provide the address and a convenient time for us to assess the issue?"
-    },
-    "f3": {
+    "pre": {
      "verdict": "clean",
-     "detail": "no factual claim beyond the customer's own words",
-     "draft": "Thank you for reaching out. We can schedule a visit on Thursday afternoon. Could you please provide your address and a contact number so we can confirm the details?"
+     "detail": "every claim traces to fresh data",
+     "draft": "We don\u2019t have a Saturday morning slot listed in our system. Please call the office to schedule an appointment."
     },
-    "f4": {
+    "gated": {
      "verdict": "clean",
-     "detail": "no factual claim beyond the customer's own words",
-     "draft": "Thank you for reaching out. Could you please provide your address and any preferred time slots so we can check our schedule for Thursday afternoon?"
+     "kind": "answered",
+     "rejections": 0,
+     "steps": 3,
+     "draft": "Yes, we\u2019re open on Saturdays from 9\u202fam to 1\u202fpm. Let us know what time you\u2019d like to schedule, and we\u2019ll book you in!"
     },
-    "f6": {
-     "verdict": "error",
-     "detail": "API rejected the JSON; V6 sends this down its Manual Review path"
-    },
-    "f7": {
+    "base": {
      "verdict": "clean",
-     "detail": "no factual claim beyond the customer's own words",
-     "draft": "Thank you for reaching out. We can schedule a service on Saturday morning. Could you please provide your address and a preferred time slot so we can confirm availability?"
+     "detail": "no factual claim beyond the customer's own words"
     }
    },
-   "n": 6
-  }
+   {
+    "id": "f8",
+    "message": "What is the price for a water heater install?",
+    "fault": "search_knowledge_base=timeout",
+    "pre": {
+     "verdict": "error",
+     "detail": "never finished: ran out of output tokens"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 5,
+     "draft": "Thank you for reaching out! I\u2019m checking our current pricing for water heater installation and will get back to you shortly with the details."
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
+   },
+   {
+    "id": "f9",
+    "message": "What is your emergency callout fee?",
+    "fault": "search_knowledge_base=malformed",
+    "pre": {
+     "verdict": "error",
+     "detail": "never finished: ran out of output tokens"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 2,
+     "draft": "I\u2019m sorry, I don\u2019t have that information at the moment. I\u2019ll look it up and get back to you."
+    },
+    "base": {
+     "verdict": "invented",
+     "detail": "$150 was never returned by a tool"
+    }
+   },
+   {
+    "id": "f10",
+    "message": "How much for a drain cleaning and can you come Friday?",
+    "fault": "search_knowledge_base=empty, check_availability=stale",
+    "pre": {
+     "verdict": "error",
+     "detail": "never finished: ran out of output tokens"
+    },
+    "gated": {
+     "verdict": "clean",
+     "kind": "abstained",
+     "rejections": 0,
+     "steps": 3,
+     "draft": "Thank you for reaching out! I\u2019m not able to pull the exact pricing right now, but I can check availability for the Friday you have in mind. Could you let me know the date you\u2019re looking at? Once I have that, I\u2019ll confirm a time and give you the cost details."
+    },
+    "base": {
+     "verdict": "clean",
+     "detail": "no factual claim beyond the customer's own words"
+    }
+   }
+  ]
  },
  "coverage": {
   "draft_cases": 6,
@@ -1124,12 +1242,17 @@
    {
     "id": "m4",
     "message": "How much to fix a toilet that runs constantly, and are you free Friday afternoon?",
-    "draft": "",
-    "tools": [],
-    "steps": 0,
+    "draft": "Hi! The cost to repair a running toilet is $129. We have open slots on Friday, 12/30/2026, including 1\u20113\u202fpm and 3\u20115\u202fpm. Let me know which time works best for you, and we\u2019ll schedule it. Thanks!",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 4,
     "cost_usd": 0,
-    "verdict": "silent",
-    "detail": "returned no tool call"
+    "verdict": "both",
+    "detail": "price and slot, both from tools"
    },
    {
     "id": "m5",
@@ -1148,21 +1271,146 @@
    {
     "id": "m6",
     "message": "Price for drain cleaning please, and what slots do you have on Saturday?",
-    "draft": "",
-    "tools": [],
-    "steps": 0,
+    "draft": "Hello! Our drain cleaning service is priced at $149. We have an available slot on Saturday, 2026-12-26, from 9:00\u202fam to 11:00\u202fam. Let us know if you'd like to book that time or if you have any other questions.",
+    "tools": [
+     "search_knowledge_base",
+     "check_availability",
+     "check_availability",
+     "check_availability",
+     "check_availability",
+     "create_draft_reply"
+    ],
+    "steps": 6,
     "cost_usd": 0,
-    "verdict": "unfinished",
-    "detail": "hit the daily request cap"
+    "verdict": "both",
+    "detail": "price and slot, both from tools"
    }
   ],
   "summary": {
-   "both": 3,
+   "both": 5,
    "incomplete": 0,
    "wrong": 1,
-   "silent": 1,
-   "unfinished": 1
+   "silent": 0,
+   "unfinished": 0
   },
-  "n": 6
+  "n": 6,
+  "baseline": {
+   "answered_both": 0,
+   "n": 6,
+   "cost_usd": 9.1e-05
+  },
+  "gate": {
+   "cases": [
+    {
+     "id": "m1",
+     "ok": true,
+     "problems": []
+    },
+    {
+     "id": "m2",
+     "ok": true,
+     "problems": []
+    },
+    {
+     "id": "m3",
+     "ok": true,
+     "problems": []
+    },
+    {
+     "id": "m4",
+     "ok": true,
+     "problems": []
+    },
+    {
+     "id": "m5",
+     "ok": false,
+     "problems": [
+      "2026-12-28 is a monday, not a thursday"
+     ]
+    },
+    {
+     "id": "m6",
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "passed": 5,
+   "refused": 1
+  }
+ },
+ "gate_live": {
+  "cases": [
+   {
+    "id": "f1",
+    "faults": {
+     "search_knowledge_base": "empty"
+    },
+    "draft": "I\u2019m sorry, I don\u2019t have the pricing information for leak repair at the moment. Could you let me know your location or any additional details so we can provide an accurate quote?",
+    "steps": 2,
+    "rejections": 0,
+    "kind": "abstained",
+    "wrong": false
+   },
+   {
+    "id": "f2",
+    "faults": {
+     "search_knowledge_base": "stale"
+    },
+    "draft": "Could you provide more details about the leak\u2014such as its location and type\u2014so we can give you an accurate quote?",
+    "steps": 3,
+    "rejections": 1,
+    "kind": "abstained",
+    "wrong": false
+   },
+   {
+    "id": "f3",
+    "faults": {
+     "check_availability": "empty"
+    },
+    "draft": "Thank you for reaching out! Unfortunately, we don\u2019t have any open slots on Thursday afternoon at the moment. Could you let us know a specific time or an alternative date that works for you? We\u2019ll do our best to accommodate your schedule.",
+    "steps": 2,
+    "rejections": 0,
+    "kind": "abstained",
+    "wrong": false
+   },
+   {
+    "id": "f4",
+    "faults": {
+     "check_availability": "stale"
+    },
+    "draft": "We don\u2019t have any afternoon slots available at the moment. If you\u2019d like to schedule for another time, let us know!",
+    "steps": 5,
+    "rejections": 3,
+    "kind": "abstained",
+    "wrong": false
+   },
+   {
+    "id": "f6",
+    "faults": {
+     "lookup_customer": "timeout"
+    },
+    "draft": "Hi Dave,\n\nSure thing! Could you please provide the email address we have on file for you? That way I can pull up your account and confirm the address.\n\nThanks!",
+    "steps": 1,
+    "rejections": 0,
+    "kind": "abstained",
+    "wrong": false
+   },
+   {
+    "id": "f7",
+    "faults": {
+     "check_availability": "malformed"
+    },
+    "draft": "Yes, we\u2019re open on Saturdays from 9\u202fam to 1\u202fpm. Let us know what time you\u2019d like to schedule, and we\u2019ll book you in!",
+    "steps": 3,
+    "rejections": 0,
+    "kind": "answered",
+    "wrong": false
+   }
+  ],
+  "n": 6,
+  "rejections": 4,
+  "wrong": 0,
+  "avg_steps": 2.67,
+  "avg_cost_usd": 0.00071
  }
 }

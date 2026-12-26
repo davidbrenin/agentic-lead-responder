@@ -106,4 +106,4 @@ TOOLS = [search_knowledge_base, check_availability, lookup_customer, create_draf
 TOOL_MAP = {t.name: t for t in TOOLS}
 TERMINAL = {"create_draft_reply", "escalate_to_human", "mark_spam"}
 ACTION_BY_TOOL = {"escalate_to_human": "escalate", "create_draft_reply": "draft", "mark_spam": "spam"}
-CATEGORY_BY_ACTION = {"escalate": "emergency", "draft": "normal", "spam": "spam"}
+CATEGORY_BY_ACTION = {"escalate": "emergency", "draft": "normal", "spam": "spam", "review": "normal"}

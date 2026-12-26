@@ -53,3 +53,10 @@ def test_stale_grounded_draft_counts_as_silent_wrong():
     result = {"category": "normal", "action": "draft", "draft": "A leak repair is $149.", "tokens_in": 1, "tokens_out": 1,
               "grounding": {"ungrounded": [], "stale_grounded": ["money:149"], "ok": False}}
     assert score_case(result, case, PRICES)["silent_wrong_draft"] is True
+
+
+def test_review_action_has_a_category():
+    """Guards the KeyError that a run ending without a terminal tool used to raise."""
+    from lead_agent.tools import CATEGORY_BY_ACTION
+
+    assert CATEGORY_BY_ACTION["review"] == "normal"

@@ -102,6 +102,7 @@
       these at any prompt quality; it can only ask the customer to split the question.
     </p>
     <div class="metrics" id="multi-cards"></div>
+    <p class="muted small" id="multi-gate"></p>
     <table class="table" id="multi-table">
       <thead><tr><th>Case</th><th>Message</th><th>Tools run</th><th>Reply</th><th>Verdict</th></tr></thead>
       <tbody></tbody>
@@ -138,15 +139,16 @@
       <span class="muted small" id="faults-note"></span>
     </div>
     <p class="muted small" id="faults-intro">
-      Same six inputs, lookups deliberately broken: empty results, yesterday's data, timeouts,
-      malformed payloads. V6 has no lookups, so nothing breaks — it simply asks the customer for
-      details. The agent answers, which is the whole point, and that is why it can be wrong.
+      Ten inputs, lookups deliberately broken: empty results, yesterday's data, timeouts,
+      malformed payloads. The agent answers from lookups, which is the point of it, and that is
+      exactly why it can be wrong. V6 has no lookups to break, so it mostly asks the customer for
+      details instead — though it invented a callout fee once, on f9.
     </p>
     <div class="metrics" id="fault-cards"></div>
     <div class="table-wrap">
       <table id="fault-table">
         <thead>
-          <tr><th>Case</th><th>Fault injected</th><th>Agent said</th><th>Verdict</th><th>V6 on the same input</th></tr>
+          <tr><th>Case</th><th>Fault injected</th><th>No gate</th><th>Gate on</th><th>Reply with the gate</th><th>V6</th></tr>
         </thead>
         <tbody></tbody>
       </table>

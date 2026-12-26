@@ -97,6 +97,23 @@ Replaying the six recorded fault drafts through the gate costs no tokens (`pytho
 
 3 refused, 3 saved, 0 bad drafts reaching a customer. `tests/test_gate.py` pins the behaviour, including that a refusal keeps the loop alive and leads to escalation.
 
+The same ten fault inputs, run end to end with the gate in the path (`report_faults_gated/`):
+
+| | no gate | gate on |
+|---|---|---|
+| confident and wrong | 3 of 6 finished | **0 of 10** |
+| answered from a tool | 3 of 6 | 1 of 10 |
+| asked the customer instead | 0 of 6 | 9 of 10 |
+| refusals | — | 5 |
+| avg steps | 1.67 | 3.20 |
+| cost per lead | $0.00019 | $0.00040 |
+
+That is the trade in one table: the gate spends turns, and buys the right to quote. With every lookup broken, the agent mostly stops answering and asks — which is the correct behaviour and also the least useful one. The gate cannot make a broken lookup produce an answer.
+
+V6 on the same ten: 0 answered with data, 1 invented (a `$150` callout fee on f9). Having no tools makes invention rare, not impossible.
+
+One blind spot this run exposed: f3 and f4 end with "we don't have any open slots", when the calendar had failed and the honest statement is "I couldn't check". Both sentences are free of numbers, so the gate passes them. An empty result is not the same as a negative one, and the tools do not currently distinguish the two.
+
 What this costs: a refusal burns a turn, so the fault cases get more expensive per lead. The end-to-end cost is unmeasured until the quota resets.
 
 All three are invisible to action accuracy. The agent chose the correct action every time, and all three drafts read as confident and complete — the shape a busy approver waves through. In the same run it escalated correctly on empty and malformed results, so the failure is specific to data that is well-formed but wrong.
@@ -181,15 +198,17 @@ Real run, gpt-oss-20b:
 | m1 | `$1,200`, Thursday 1-3pm | both |
 | m2 | `$149`, Saturday 9-11am | both |
 | m3 | `$159`, Friday slots | both |
+| m4 | `$129`, Friday 1-3pm and 3-5pm | both |
 | m5 | `$189`, "Thursday, 2026-12-28" | **wrong** — that date is a Monday |
-| m4 | no tool call at all | silent — burned the 2048-token output budget on preamble |
-| m6 | — | daily cap |
+| m6 | `$149`, Saturday 9-11am | both |
 
-Three clean, one wrong, two failed for reasons that had nothing to do with the model.
+V6 on the same six, for comparison: **0 of 6**. It answers both parts never, because a single call has no calendar to look at. Asking the customer to split the question is the only move available to it.
+
+Five clean, one wrong. The two earlier failures (a 2048-token output ceiling on m4, and the daily request cap on m6) were re-run once quota reset and both answered correctly.
 
 m5 is the useful one. The model invented a calendar date, passed it to the calendar, and pasted both values into the reply. "Thursday" came from the customer, `2026-12-28` came from the tool, and each value was individually sourced, so the checker passed a reply that says Thursday is a Monday. Two fixes followed: `check_availability` now resolves calendar dates to weekdays and echoes the resolved weekday, and the gate refuses any draft pairing a date with a weekday it contradicts. The tool had also been returning *default* weekday slots for a date it could not parse, which is how "9am-11am" got offered for a Thursday.
 
-Both silent runs are setup failures worth keeping visible: m4 hit the output-token ceiling, and the harness used to report a model that stopped without calling a tool as an empty draft. It is now reported as `review`, the same place V6 would send it.
+The two interrupted runs were setup failures, worth keeping visible: m4 burned the 2048-token output budget on preamble without calling a tool, and the harness used to report that as an empty draft. It is now reported as `review`, the same place V6 would send it — which is also what exposed a `KeyError` when that action reached the category map. Re-run with quota available, m4 answered both parts in four steps.
 
 ## Quickstart
 
@@ -197,7 +216,7 @@ Both silent runs are setup failures worth keeping visible: m4 hit the output-tok
 pip install -e ".[dev]"
 cp .env.example .env        # add GROQ_API_KEY
 python -m eval.run_eval     # writes report/report.json and report/results.md
-pytest -q                   # 15 tests, no API key needed
+pytest -q                   # 58 tests, no API key needed
 ```
 
 Without a key the harness runs in **offline mock mode** so tests and CI work for free. Numbers from a mock run are labelled illustrative, not real.
